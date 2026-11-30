@@ -393,6 +393,7 @@
     "loadingEditor": "جارٍ تحميل المحرر...",
     "notFound": "المحتوى غير موجود",
     "errorLoading": "خطأ في تحميل المحتوى: {{error}}",
+    "dynamicAssessNotReady": "هذا التقييم غير جاهز بعد. يرجى المحاولة مرة أخرى لاحقًا.",
     "missingIdentifier": "معرّف المحتوى مفقود.",
     "failedToLoadMetadata": "فشل تحميل بيانات المحتوى التعريفية.",
     "backToWorkspace": "العودة إلى مساحة العمل",
@@ -596,7 +597,9 @@
     "roleCreator": "منشئ",
     "roleReviewer": "مراجع",
     "more": "المزيد",
-    "hasTranscripts": "النصوص",
+    "enrichmentLabels": {
+      "Transcript": "النصوص"
+    },
     "searchPlaceholder": "البحث في المحتوى...",
     "clearSearch": "مسح البحث",
     "gridView": "عرض الشبكة",
@@ -636,7 +639,9 @@
       "questionEditor": "محرر الأسئلة",
       "uploadContent": "رفع محتوى",
       "uploadLargeContent": "رفع محتوى كبير",
-      "learningPath": "مسار تعلم"
+      "learningPath": "مسار تعلم",
+      "dynamicAssessQuestionSet": "التقييم الديناميكي - مجموعة أسئلة",
+      "dynamicAssessEcml": "التقييم الديناميكي - ECML"
     },
     "editorDescriptions": {
       "course": "صمّم دورات تحتوي على وحدات ودروس وتقييمات.",
@@ -648,7 +653,9 @@
       "quiz": "أنشئ اختبارات تحتوي على أسئلة اختيار من متعدد وإكمال الفراغات والتصحيح الآلي.",
       "story": "صمّم قصصاً تفاعلية وتجارب تعليمية قائمة على الألعاب.",
       "questionSet": "أنشئ وأدر مجموعات من الأسئلة للاختبارات والتقييمات.",
-      "questionEditor": "أنشئ وحرّر وأدر الأسئلة الفردية."
+      "questionEditor": "أنشئ وحرّر وأدر الأسئلة الفردية.",
+      "dynamicAssessQuestionSet": "أنشئ مجموعة أسئلة من بنك أسئلة تختار الأسئلة تلقائيًا حسب المهارة والصعوبة.",
+      "dynamicAssessEcml": "أنشئ محتوى تقييم من بنك أسئلة يختار الأسئلة تلقائيًا حسب المهارة والصعوبة."
     },
     "categories": {
       "collectionEditor": {
@@ -674,7 +681,8 @@
     "errors": {
       "unexpectedResponse": "استجابة غير متوقعة من الخادم. يرجى المحاولة مرة أخرى.",
       "creationFailed": "فشل الإنشاء",
-      "unableToCreate": "تعذر إنشاء المحتوى. يرجى المحاولة مرة أخرى."
+      "unableToCreate": "تعذر إنشاء المحتوى. يرجى المحاولة مرة أخرى.",
+      "frameworkRequired": "يلزم وجود إطار عمل لفتح هذا المحتوى في المحرر. اطلب من المسؤول تعيين إطار عمل افتراضي لمؤسستك."
     },
     "stats": {
       "published": "منشور",

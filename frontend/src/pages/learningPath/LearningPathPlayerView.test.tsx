@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { LearningPathPlayerView } from './LearningPathPlayerView';
 import type { LPCourseNode, LPLevelNode } from '@/types/learningPathTypes';
@@ -13,8 +13,9 @@ vi.mock('@/hooks/useCollection', () => ({
 }));
 
 let mockContentData: { data: { content: { mimeType: string; identifier: string } } } | undefined;
-vi.mock('@/hooks/useContent', () => ({
-  useContentRead: () => ({ data: mockContentData, isLoading: false, error: null }),
+const mockUseContentWithEnrichments = vi.fn();
+vi.mock('@/hooks/useContentWithEnrichments', () => ({
+  useContentWithEnrichments: (id: string) => mockUseContentWithEnrichments(id),
 }));
 
 let mockQumlData: { mimeType: string } | undefined;
@@ -96,6 +97,35 @@ function buildLp(overrides: Record<string, unknown> = {}) {
 }
 
 describe('LearningPathPlayerView', () => {
+  beforeEach(() => {
+    mockUseContentWithEnrichments.mockReset();
+    mockUseContentWithEnrichments.mockImplementation(() => ({
+      content: mockContentData?.data?.content,
+      isLoading: false,
+      error: null,
+    }));
+  });
+
+  it('reads the content with its enrichments (transcripts), like the course player', () => {
+    mockCollectionData = { hierarchyRoot: level1.courses[0] };
+    mockContentData = { data: { content: { mimeType: 'video/mp4', identifier: 'res_1' } } };
+
+    render(
+      <LearningPathPlayerView
+        lp={buildLp()}
+        courseId="course_1"
+        contentId="res_1"
+        onBackToPath={vi.fn()}
+        onOpenLevel={vi.fn()}
+        onOpenPrior={vi.fn()}
+        onOpenOutcome={vi.fn()}
+        onNavigateContent={vi.fn()}
+      />
+    );
+
+    expect(mockUseContentWithEnrichments).toHaveBeenCalledWith('res_1');
+  });
+
   it('shows a "must join" message when not enrolled in the Learning Path', () => {
     mockCollectionData = { hierarchyRoot: level1.courses[0] };
     mockContentData = { data: { content: { mimeType: 'video/mp4', identifier: 'res_1' } } };

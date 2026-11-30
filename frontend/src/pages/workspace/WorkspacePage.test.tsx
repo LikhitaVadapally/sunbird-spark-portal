@@ -3,13 +3,14 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import WorkspacePage from './WorkspacePage';
 import type { UseWorkspaceReturn, WorkspaceItem } from '@/types/workspaceTypes';
 import type { ContentFormData } from './ContentDynamicFormDialog';
 
-const { mockNavigate, mockContentCreate, mockQuestionSetMutateAsync, mockQuestionSetRetireMutateAsync } = vi.hoisted(() => ({
+const { mockNavigate, mockInteract, mockContentCreate, mockQuestionSetMutateAsync, mockQuestionSetRetireMutateAsync } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
+  mockInteract: vi.fn(),
   mockContentCreate: vi.fn(),
   mockQuestionSetMutateAsync: vi.fn(),
   mockQuestionSetRetireMutateAsync: vi.fn(),
@@ -28,6 +29,8 @@ vi.mock('@/services/ContentService', () => ({
     contentRetire = vi.fn().mockResolvedValue({ data: { result: 'success' } });
   },
 }));
+
+vi.mock('@/hooks/useInteract', () => ({ default: () => ({ interact: mockInteract }) }));
 
 vi.mock('@/hooks/useWorkspace', () => ({ useWorkspace: (...args: unknown[]) => mockUseWorkspace(...args) }));
 
@@ -139,13 +142,13 @@ vi.mock('@/components/workspace/WorkspaceToolbar', () => ({
   default: ({
     onCreateClick,
     onViewChange,
-    transcriptFilter,
-    onTranscriptFilterChange,
+    enrichmentFilter,
+    onEnrichmentFilterChange,
   }: {
     onCreateClick: () => void;
     onViewChange: (v: string) => void;
-    transcriptFilter: boolean;
-    onTranscriptFilterChange: (value: boolean) => void;
+    enrichmentFilter: string[];
+    onEnrichmentFilterChange: (type: string, on: boolean) => void;
   }) => (
     <div data-testid="segmented-control">
       <button type="button" onClick={onCreateClick}>createNew</button>
@@ -154,19 +157,20 @@ vi.mock('@/components/workspace/WorkspaceToolbar', () => ({
       <button type="button" onClick={() => onViewChange('uploads')}>Uploads</button>
       <button type="button" onClick={() => onViewChange('collaborations')}>Collaborations</button>
       <button type="button" onClick={() => onViewChange('create')}>Create view</button>
-      <button type="button" onClick={() => onTranscriptFilterChange(!transcriptFilter)}>Transcripts</button>
+      <button type="button" onClick={() => onEnrichmentFilterChange('Transcript', !enrichmentFilter.includes('Transcript'))}>Transcript requested</button>
     </div>
   ),
 }));
 
 vi.mock('./WorkspacePageContent', () => ({
-  default: ({ filteredItems, onDelete, onView }: { filteredItems: WorkspaceItem[]; onDelete: (id: string) => void; onView: (id: string) => void }) => (
+  default: ({ filteredItems, onDelete, onView, onEdit }: { filteredItems: WorkspaceItem[]; onDelete: (id: string) => void; onView: (id: string) => void; onEdit?: (id: string) => void }) => (
     <div data-testid="workspace-content">
       {filteredItems.map((item) => (
         <div key={item.id} data-testid={`content-item-${item.id}`}>
           <span>{item.title}</span>
           <button type="button" onClick={() => onDelete(item.id)}>Delete {item.title}</button>
           <button type="button" onClick={() => onView(item.id)}>View {item.title}</button>
+          <button type="button" onClick={() => onEdit?.(item.id)}>Edit {item.title}</button>
         </div>
       ))}
     </div>
@@ -184,6 +188,8 @@ vi.mock('./CreateContentModal', () => ({
         <button type="button" onClick={() => onOptionSelect('quiz')}>Quiz</button>
         <button type="button" onClick={() => onOptionSelect('collection')}>Collection</button>
         <button type="button" onClick={() => onOptionSelect('textbook')}>Textbook</button>
+        <button type="button" onClick={() => onOptionSelect('dynamic-assess-ecml')}>Dynamic Assess ECML</button>
+        <button type="button" onClick={() => onOptionSelect('dynamic-assess-questionset')}>Dynamic Assess QuestionSet</button>
       </div>
     ) : null,
 }));
@@ -244,6 +250,19 @@ const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+
+const LocationProbe = () => <div data-testid="location-search">{useLocation().search}</div>;
+
+function renderAt(url: string) {
+  return render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <MemoryRouter initialEntries={[url]}>
+        <WorkspacePage />
+        <LocationProbe />
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
 
 function renderWithProviders(ui: React.ReactElement) {
   return render(
@@ -309,14 +328,53 @@ describe('WorkspacePage', () => {
     expect(screen.getByRole('button', { name: 'All 0' })).toBeInTheDocument();
   });
 
-  it('re-queries useWorkspace with transcriptFilter: true after clicking Has Transcripts', async () => {
+  it('re-queries useWorkspace with enrichmentFilter: ["Transcript"] after toggling the filter on', async () => {
     renderWithProviders(<WorkspacePage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Transcripts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Transcript requested' }));
     await waitFor(() =>
       expect(mockUseWorkspace).toHaveBeenLastCalledWith(
-        expect.objectContaining({ transcriptFilter: true }),
+        expect.objectContaining({ enrichmentFilter: ['Transcript'] }),
       ),
     );
+  });
+
+  it('starts with an empty enrichmentFilter when the URL has none', () => {
+    renderAt('/workspace');
+    expect(mockUseWorkspace).toHaveBeenLastCalledWith(expect.objectContaining({ enrichmentFilter: [] }));
+  });
+
+  it('initialises enrichmentFilter from ?enrichment=Transcript', () => {
+    renderAt('/workspace?enrichment=Transcript');
+    expect(mockUseWorkspace).toHaveBeenLastCalledWith(expect.objectContaining({ enrichmentFilter: ['Transcript'] }));
+  });
+
+  it('ignores unknown values in ?enrichment= (negative)', () => {
+    renderAt('/workspace?enrichment=Bogus,Transcript,Other');
+    expect(mockUseWorkspace).toHaveBeenLastCalledWith(expect.objectContaining({ enrichmentFilter: ['Transcript'] }));
+  });
+
+  it('does not honour the old ?transcripts=1 param (negative)', () => {
+    renderAt('/workspace?transcripts=1');
+    expect(mockUseWorkspace).toHaveBeenLastCalledWith(expect.objectContaining({ enrichmentFilter: [] }));
+  });
+
+  it('writes ?enrichment= to the URL when toggled on and removes it when toggled off', async () => {
+    renderAt('/workspace');
+    fireEvent.click(screen.getByRole('button', { name: 'Transcript requested' }));
+    await waitFor(() => expect(screen.getByTestId('location-search').textContent).toContain('enrichment=Transcript'));
+    fireEvent.click(screen.getByRole('button', { name: 'Transcript requested' }));
+    await waitFor(() => expect(screen.getByTestId('location-search').textContent).not.toContain('enrichment='));
+  });
+
+  it('sends a telemetry interact event with the enrichment type and on/off state', () => {
+    renderAt('/workspace');
+    fireEvent.click(screen.getByRole('button', { name: 'Transcript requested' }));
+    expect(mockInteract).toHaveBeenCalledWith({
+      id: 'workspace-enrichment-filter',
+      type: 'CLICK',
+      pageid: 'workspace',
+      cdata: [{ id: 'Transcript', type: 'EnrichmentFilter' }, { id: 'true', type: 'EnrichmentFilterState' }],
+    });
   });
 
   it('closes create modal when close button is clicked', async () => {
@@ -377,6 +435,74 @@ describe('WorkspacePage', () => {
         { state: { from: '/' } }
       );
     });
+  });
+
+  // Opens the create modal, picks `option`, and submits the name dialog.
+  async function createFromOption(option: string | RegExp) {
+    renderWithProviders(<WorkspacePage />);
+    fireEvent.click(screen.getByRole('button', { name: 'createNew' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Create content' });
+    fireEvent.click(within(dialog).getByRole('button', { name: option }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+  }
+
+  // Renders the workspace listing a single Dynamic Course Assessment draft.
+  function renderWithDynamicEcml(id: string, title: string, framework: string, contentStatus: string) {
+    const item: WorkspaceItem = {
+      id, title, description: '', type: 'quiz',
+      primaryCategory: 'Dynamic Course Assessment', mimeType: 'application/vnd.ekstep.ecml-archive',
+      status: 'draft', contentType: 'SelfAssess', createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z', author: 'Test Author', framework, contentStatus,
+    };
+    mockUseWorkspace.mockReturnValue({
+      contents: [item], counts: { all: 1, drafts: 1, review: 0, published: 0, pendingReview: 0 },
+      totalCount: 1, isLoading: false, isLoadingMore: false, isCountsLoading: false, isRefreshing: false,
+      error: null, hasMore: false, loadMore: vi.fn(), refetchCounts: vi.fn().mockResolvedValue(undefined),
+      refetchAll: vi.fn().mockResolvedValue(undefined),
+    });
+    renderWithProviders(<WorkspacePage />);
+  }
+
+  it('refuses to create Dynamic Assess ECML without a framework, instead of opening an unmatched editor route (negative)', async () => {
+    await createFromOption('Dynamic Assess ECML');
+    await waitFor(() => {
+      expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ description: 'workspace.errors.frameworkRequired', variant: 'destructive' }));
+    });
+    expect(mockContentCreate).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    // Retrying can't fix a missing framework, so the name dialog closes too.
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Enter content name' })).not.toBeInTheDocument());
+  });
+
+  it('creates a Dynamic Assess QuestionSet as a Dynamic QuestionSet, not a Practice Question Set (positive)', async () => {
+    mockQuestionSetMutateAsync.mockResolvedValue({ identifier: 'do_dqs_1' });
+    await createFromOption('Dynamic Assess QuestionSet');
+    await waitFor(() => {
+      expect(mockQuestionSetMutateAsync).toHaveBeenCalledWith(expect.objectContaining({ primaryCategory: 'Dynamic QuestionSet' }));
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('/edit/quml-editor/do_dqs_1', expect.anything());
+  });
+
+  it('keeps creating plain question sets without a primaryCategory, so they stay Practice Question Sets (negative)', async () => {
+    mockQuestionSetMutateAsync.mockResolvedValue({ identifier: 'do_qs_plain' });
+    await createFromOption(/^Question Set$/);
+    await waitFor(() => expect(mockQuestionSetMutateAsync).toHaveBeenCalled());
+    const calls = mockQuestionSetMutateAsync.mock.calls;
+    expect(calls[calls.length - 1]?.[0]?.primaryCategory).toBeUndefined();
+  });
+
+  it('explains, rather than navigating, when Dynamic Assess ECML content has no framework to open with (negative)', async () => {
+    renderWithDynamicEcml('do_dca_1', 'Dynamic ECML', '', 'Draft');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Dynamic ECML' }));
+    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'workspace.errors.frameworkRequired', variant: 'destructive' }));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('opens Dynamic Assess ECML content with a framework in the generic editor (positive)', async () => {
+    renderWithDynamicEcml('do_dca_2', 'Dynamic ECML 2', 'USF', 'draft');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Dynamic ECML 2' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/workspace/content/edit/generic/do_dca_2/draft/USF/draft', expect.anything());
+    expect(mockToast).not.toHaveBeenCalled();
   });
 
   it('uses questionset retire API for questionset content deletion', async () => {

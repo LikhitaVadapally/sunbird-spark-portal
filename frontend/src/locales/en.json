@@ -393,6 +393,7 @@
     "loadingEditor": "Loading editor...",
     "notFound": "Content not found",
     "errorLoading": "Error loading content: {{error}}",
+    "dynamicAssessNotReady": "This assessment isn’t ready yet. Please try again later.",
     "missingIdentifier": "Missing content identifier.",
     "failedToLoadMetadata": "Failed to load content metadata.",
     "backToWorkspace": "Back to workspace",
@@ -596,7 +597,9 @@
     "roleCreator": "Creator",
     "roleReviewer": "Reviewer",
     "more": "More",
-    "hasTranscripts": "Transcripts",
+    "enrichmentLabels": {
+      "Transcript": "Transcripts"
+    },
     "searchPlaceholder": "Search content...",
     "clearSearch": "Clear search",
     "gridView": "Grid view",
@@ -637,7 +640,9 @@
       "questionEditor": "Question Editor",
       "uploadContent": "Upload Content",
       "uploadLargeContent": "Upload Large Content",
-      "learningPath": "Learning Path"
+      "learningPath": "Learning Path",
+      "dynamicAssessQuestionSet": "Dynamic Assess - QuestionSet",
+      "dynamicAssessEcml": "Dynamic Assess - ECML"
     },
     "editorDescriptions": {
       "course": "Design courses with modules, lessons, and assessments.",
@@ -649,7 +654,9 @@
       "quiz": "Create quizzes with MCQs, fill-in-the-blanks, and auto-grading.",
       "story": "Design interactive stories and gamified learning experiences.",
       "questionSet": "Create and manage sets of questions for quizzes and assessments.",
-      "questionEditor": "Create, edit, and manage individual questions."
+      "questionEditor": "Create, edit, and manage individual questions.",
+      "dynamicAssessQuestionSet": "Create a pool-based QuestionSet that auto-selects questions by skill and difficulty.",
+      "dynamicAssessEcml": "Create pool-based assessment content that auto-selects questions by skill and difficulty."
     },
     "categories": {
       "collectionEditor": {
@@ -675,7 +682,8 @@
     "errors": {
       "unexpectedResponse": "Unexpected server response. Please try again.",
       "creationFailed": "Creation Failed",
-      "unableToCreate": "Unable to create content. Please try again."
+      "unableToCreate": "Unable to create content. Please try again.",
+      "frameworkRequired": "A framework is needed to open this in the editor. Ask your administrator to set a default framework for your organisation."
     },
     "stats": {
       "published": "Published",

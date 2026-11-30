@@ -2,7 +2,8 @@ import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useAppI18n } from "@/hooks/useAppI18n";
 import { useCollectionPageData } from "@/hooks/useCollectionPageData";
-import { useContentRead, useContentSearch } from "@/hooks/useContent";
+import { useContentSearch } from "@/hooks/useContent";
+import { useContentWithEnrichments } from "@/hooks/useContentWithEnrichments";
 import { useQumlContent } from "@/hooks/useQumlContent";
 import { useCollectionDetailPlayer } from "@/hooks/useCollectionDetailPlayer";
 import { mapSearchContentToRelatedContentItems } from "@/services/collection";
@@ -17,6 +18,7 @@ import { useCollectionBackNavigation, useAuthRefreshOnce } from "./useCollection
 import CollectionDetailLayout from "./CollectionDetailLayout";
 import { TelemetryTracker } from '@/components/telemetry/TelemetryTracker';
 import "./collection.css";
+import { useLearnerPlayerMetadata } from "@/hooks/useLearnerPlayerMetadata";
 
 const CollectionDetailPage = () => {
   const navigate = useNavigate();
@@ -102,15 +104,12 @@ const CollectionDetailPage = () => {
     request: { limit: 20, offset: 0 },
     enabled: hierarchySuccess,
   });
-  // Fetch selected content when contentId is in the URL. enrichTranscripts is safe here
-  // (unlike ContentPlayerPage) since this is the only read for this content - no
-  // second phased read exists to swap metadata identity out from under the player.
-  const { data: contentReadData, isLoading: contentIsLoading, error: contentError } = useContentRead(contentId ?? '', { enrichTranscripts: true });
-  const selectedContentData = contentReadData?.data?.content;
+  // Fetch selected content (with its enrichment objects, e.g. transcripts) when contentId is in the URL.
+  const { content: selectedContentData, isLoading: contentIsLoading, error: contentError } = useContentWithEnrichments(contentId ?? '');
   const isQumlContent = selectedContentData?.mimeType === 'application/vnd.sunbird.questionset' ||
     selectedContentData?.mimeType === 'application/vnd.sunbird.question';
   const { data: qumlData, isLoading: qumlIsLoading, error: qumlError } = useQumlContent(contentId ?? '', { enabled: isQumlContent });
-  const rawPlayerMetadata = isQumlContent ? qumlData : selectedContentData;
+  const { playerMetadata: rawPlayerMetadata, notReadyError } = useLearnerPlayerMetadata(selectedContentData, qumlData, isQumlContent);
 
   const { t } = useAppI18n();
 
@@ -137,7 +136,7 @@ const CollectionDetailPage = () => {
   });
 
   const playerIsLoading = contentId ? (isQumlContent ? qumlIsLoading : contentIsLoading) : false;
-  const playerError = isQumlContent ? qumlError : contentError;
+  const playerError = (isQumlContent ? qumlError : contentError) ?? notReadyError;
 
   const currentContentStatus = contentId ? contentStatusMap?.[contentId] : undefined;
   const { handlePlayerEvent, handleTelemetryEvent } = useCollectionDetailPlayer({

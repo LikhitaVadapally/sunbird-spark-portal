@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useAppI18n } from '@/hooks/useAppI18n';
 import { useCollection } from '@/hooks/useCollection';
-import { useContentRead } from '@/hooks/useContent';
+import { useContentWithEnrichments } from '@/hooks/useContentWithEnrichments';
 import { useQumlContent } from '@/hooks/useQumlContent';
 import { useContentView } from '@/hooks/useContentView';
 import { useAutoAdvanceContent } from '@/hooks/useAutoAdvanceContent';
@@ -59,10 +59,8 @@ export function LearningPathPlayerView({
   );
   const currentIndex = leafIds.indexOf(contentId);
 
-  const { data: contentReadData, isLoading: contentIsLoading, error: contentError } = useContentRead(contentId, {
-    enrichTranscripts: true,
-  });
-  const selectedContentData = contentReadData?.data?.content;
+  // Content read + its enrichments (transcripts), merged before the player sees it - same as CollectionDetailPage.
+  const { content: selectedContentData, isLoading: contentIsLoading, error: contentError } = useContentWithEnrichments(contentId);
   const isQumlContent =
     selectedContentData?.mimeType === 'application/vnd.sunbird.questionset' ||
     selectedContentData?.mimeType === 'application/vnd.sunbird.question';
