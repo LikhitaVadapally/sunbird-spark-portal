@@ -1312,7 +1312,7 @@
       }
     },
     "skillFramework": {
-      "intro": "Crie ou atualize um referencial de habilidades a partir de uma folha de cálculo. Transfira um CSV, edite-o no Excel ou no Google Sheets, carregue-o, verifique a pré-visualização e depois confirme e publique.",
+      "intro": "Crie ou atualize um referencial de habilidades a partir de uma folha de cálculo. Transfira um CSV, edite-o no Excel ou no Google Sheets, carregue-o, verifique a pré-visualização e depois guarde um rascunho e publique.",
       "mode": {
         "existing": "Editar um referencial existente",
         "new": "Criar um novo referencial"
@@ -1342,7 +1342,7 @@
         "downloadTemplate": "1. Transferir o modelo",
         "upload": "2. Carregar o seu CSV editado",
         "review": "3. Rever a pré-visualização",
-        "commit": "4. Resultado da confirmação",
+        "commit": "4. Guardar rascunho",
         "publish": "5. Publicar"
       },
       "templateHint": "Tem as colunas que o carregamento espera: Category, Name, Code, Associated Terms e Description.",
@@ -1375,15 +1375,15 @@
       },
       "confirm": {
         "title": "Confirmar alterações",
-        "changes": "Confirmar {{file}} vai adicionar {{create}}, atualizar {{update}} e retirar {{retire}} habilidades.",
+        "changes": "Guardar {{file}} como rascunho vai adicionar {{create}}, atualizar {{update}} e retirar {{retire}} habilidades.",
         "retireWarning": "{{count}} habilidades não estão no seu ficheiro e serão retiradas. Isto não pode ser desfeito e os códigos não podem ser reutilizados.",
         "acknowledgeRetire": "Compreendo que {{count}} habilidades serão retiradas permanentemente.",
-        "commit": "Confirmar alterações",
-        "committing": "A confirmar…"
+        "commit": "Guardar rascunho",
+        "committing": "A guardar rascunho…"
       },
-      "committed": "Alterações guardadas. Publique o referencial para as pôr em vigor.",
+      "committed": "Rascunho guardado. Publique o referencial para pôr as alterações em vigor.",
       "commitRejected": "Nada foi guardado — o ficheiro já não é válido para o referencial. Transfira as habilidades atuais e tente novamente.",
-      "commitPartial": "A confirmação parou a meio: algumas linhas foram guardadas e não foram revertidas. Transfira as habilidades atuais, reveja-as e carregue novamente.",
+      "commitPartial": "A gravação parou a meio: algumas linhas foram guardadas e não foram revertidas. Transfira as habilidades atuais, reveja-as e carregue novamente.",
       "publish": "Publicar referencial",
       "publishing": "A publicar…",
       "published": "Referencial publicado.",

@@ -1312,7 +1312,7 @@
       }
     },
     "skillFramework": {
-      "intro": "Créez ou mettez à jour un référentiel de compétences à partir d'un tableur. Téléchargez un CSV, modifiez-le dans Excel ou Google Sheets, importez-le, vérifiez l'aperçu, puis validez et publiez.",
+      "intro": "Créez ou mettez à jour un référentiel de compétences à partir d'un tableur. Téléchargez un CSV, modifiez-le dans Excel ou Google Sheets, importez-le, vérifiez l'aperçu, puis enregistrez un brouillon et publiez.",
       "mode": {
         "existing": "Modifier un référentiel existant",
         "new": "Créer un référentiel"
@@ -1342,7 +1342,7 @@
         "downloadTemplate": "1. Télécharger le modèle",
         "upload": "2. Importer votre CSV modifié",
         "review": "3. Vérifier l'aperçu",
-        "commit": "4. Résultat de la validation",
+        "commit": "4. Enregistrer le brouillon",
         "publish": "5. Publier"
       },
       "templateHint": "Il contient les colonnes attendues par l'import : Category, Name, Code, Associated Terms et Description.",
@@ -1375,15 +1375,15 @@
       },
       "confirm": {
         "title": "Confirmer les modifications",
-        "changes": "La validation de {{file}} ajoutera {{create}}, mettra à jour {{update}} et retirera {{retire}} compétences.",
+        "changes": "L'enregistrement de {{file}} en brouillon ajoutera {{create}}, mettra à jour {{update}} et retirera {{retire}} compétences.",
         "retireWarning": "{{count}} compétences sont absentes de votre fichier et seront retirées. C'est irréversible, et leurs codes ne pourront pas être réutilisés.",
         "acknowledgeRetire": "Je comprends que {{count}} compétences seront définitivement retirées.",
-        "commit": "Valider les modifications",
-        "committing": "Validation…"
+        "commit": "Enregistrer le brouillon",
+        "committing": "Enregistrement du brouillon…"
       },
-      "committed": "Modifications enregistrées. Publiez le référentiel pour les mettre en ligne.",
+      "committed": "Brouillon enregistré. Publiez le référentiel pour mettre les modifications en ligne.",
       "commitRejected": "Rien n'a été enregistré — le fichier n'est plus valide pour ce référentiel. Téléchargez les compétences actuelles et réessayez.",
-      "commitPartial": "La validation s'est arrêtée en cours : certaines lignes ont été enregistrées et n'ont pas été annulées. Téléchargez les compétences actuelles, vérifiez-les et importez à nouveau.",
+      "commitPartial": "L'enregistrement s'est arrêté en cours : certaines lignes ont été enregistrées et n'ont pas été annulées. Téléchargez les compétences actuelles, vérifiez-les et importez à nouveau.",
       "publish": "Publier le référentiel",
       "publishing": "Publication…",
       "published": "Référentiel publié.",
