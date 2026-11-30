@@ -108,4 +108,10 @@ describe('toRoleCode', () => {
     expect(toRoleCode('Staff Nurse (ICU)')).toBe('staff-nurse-icu');
     expect(toRoleCode('  --Ward  Manager-- ')).toBe('ward-manager');
   });
+
+  it('trims separators at both ends, and leaves nothing for a name with no letters or digits', () => {
+    expect(toRoleCode('(ICU) Nurse!')).toBe('icu-nurse');
+    expect(toRoleCode('!!!')).toBe('');
+    expect(toRoleCode('a')).toBe('a');
+  });
 });

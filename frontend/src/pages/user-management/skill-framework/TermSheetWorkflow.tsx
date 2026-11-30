@@ -73,7 +73,8 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
     if (!url) return;
     let cancelled = false;
     setFallbackUrl(null);
-    saveExport(url, frameworkId).then((saved) => {
+    // saveExport never rejects (it resolves false on failure), so there is nothing to catch.
+    void saveExport(url, frameworkId).then((saved) => {
       if (!cancelled && !saved) setFallbackUrl(url);
     });
     return () => {

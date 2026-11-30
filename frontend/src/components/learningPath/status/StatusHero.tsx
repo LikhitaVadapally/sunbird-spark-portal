@@ -28,7 +28,7 @@ export function StatusHero({ pathName, progress, gainedCount, skillTotal, pathLi
     >
       <div className={`p-6 text-center ${allGained ? 'bg-sunbird-success-message-bg' : 'bg-sunbird-ivory'}`}>
         <div className="relative mx-auto h-32 w-32">
-          <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+          <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
             <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="7" className="stroke-sunbird-gray-e5" />
             <circle
               cx="50"

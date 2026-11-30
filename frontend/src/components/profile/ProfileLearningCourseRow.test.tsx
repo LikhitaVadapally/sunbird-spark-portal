@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CourseRow from './ProfileLearningCourseRow';
 import type { TrackableCollection } from '@/types/TrackableCollections';
@@ -73,5 +73,25 @@ describe('ProfileLearningCourseRow', () => {
       </MemoryRouter>
     );
     expect(screen.getByRole('link')).toHaveAttribute('href', '/learning-path/lp1/status');
+  });
+  it('catches a failed certificate download instead of leaving the rejection unhandled', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const failure = new Error('network down');
+    const downloadCertificate = vi.fn().mockRejectedValue(failure);
+    render(
+      <MemoryRouter>
+        <CourseRow
+          course={buildCourse({ status: 2, completionPercentage: 100 })}
+          downloadCertificate={downloadCertificate}
+          hasCertificate={() => true}
+          downloadingCourseId={null}
+          t={t}
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(consoleError).toHaveBeenCalledWith('Certificate download failed', failure));
+    expect(downloadCertificate).toHaveBeenCalledWith('c1', 'b1', 'Course 1', undefined, undefined);
+    consoleError.mockRestore();
   });
 });

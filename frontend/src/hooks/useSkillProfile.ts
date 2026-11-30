@@ -25,7 +25,7 @@ import type { CompetencyFrameworkMeta, HeldSkill } from '@/types/skillServiceTyp
  * `[frameworkId]` each render; keyed on that array, every memo downstream would rebuild every render.
  */
 function useStableIds(frameworkIds: string[]): string[] {
-  const key = JSON.stringify(Array.from(new Set(frameworkIds.filter(Boolean))).sort());
+  const key = JSON.stringify(Array.from(new Set(frameworkIds.filter(Boolean))).sort((a, b) => a.localeCompare(b)));
   return useMemo(() => JSON.parse(key) as string[], [key]);
 }
 

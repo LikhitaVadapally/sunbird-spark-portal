@@ -104,7 +104,7 @@ export function frameworkLeaves(body: FrameworkReadResponse | undefined | null):
       .filter((p): p is string => Boolean(p) && codes.has(p as string))
   );
   const leaves = all.filter((t) => t.code && !t.children?.length && !parents.has(t.code)).map((t) => t.code as string);
-  return [...new Set(leaves)].sort();
+  return [...new Set(leaves)].sort((a, b) => a.localeCompare(b));
 }
 
 /**

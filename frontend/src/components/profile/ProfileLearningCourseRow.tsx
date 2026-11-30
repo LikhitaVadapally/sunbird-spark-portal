@@ -93,7 +93,7 @@ const CourseRow = ({ course, downloadCertificate, hasCertificate, downloadingCou
                     <button
                         className={`flex items-center gap-2 transition-opacity min-w-fit ${isDownloading ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
                         disabled={isDownloading}
-                        onClick={() => { downloadCertificate(course.courseId, course.batchId, title, course.issuedCertificates, course.completedOn); }}
+                        onClick={() => { downloadCertificate(course.courseId, course.batchId, title, course.issuedCertificates, course.completedOn).catch((err) => console.error('Certificate download failed', err)); }}
                     >
                         {isDownloading ? (
                             <div className="w-[1.125rem] h-[1.125rem] border-2 border-sunbird-theme-accent-muted border-t-transparent rounded-full animate-spin" />
