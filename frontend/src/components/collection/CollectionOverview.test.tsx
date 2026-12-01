@@ -3,6 +3,11 @@ import { render, screen } from '@testing-library/react';
 import CollectionOverview from './CollectionOverview';
 import type { CollectionData } from '@/types/collectionTypes';
 
+// Skill-framework fields come from a framework read; these tests use `skill` (field unknown).
+vi.mock('@/hooks/useSkillFields', () => ({
+  useSkillFields: () => ({ fieldOf: () => undefined, isLoading: false }),
+}));
+
 vi.mock('@/hooks/useAppI18n', () => ({
   useAppI18n: () => ({
     t: (key: string) => key,
@@ -24,6 +29,12 @@ vi.mock('@/components/common/PageLoader', () => ({
     <div data-testid="page-loader" data-error={error ?? ''}>
       {message || error}
     </div>
+  ),
+}));
+
+vi.mock('./CourseSkillsSection', () => ({
+  CourseSkillsSection: ({ codes, frameworkId }: { codes: string[]; frameworkId?: string }) => (
+    <div data-testid="course-skills" data-framework={frameworkId ?? ''}>{codes.join(',')}</div>
   ),
 }));
 
@@ -266,6 +277,23 @@ describe('CollectionOverview', () => {
       render(<CollectionOverview collectionData={mockCollectionData} />);
       expect(screen.getByText('courseDetails.collectionOverview')).toBeInTheDocument();
       expect(screen.getByText(mockCollectionData.description)).toBeInTheDocument();
+    });
+  });
+
+  describe('skills you will learn', () => {
+    it('is hidden when the course carries no skills', () => {
+      render(<CollectionOverview collectionData={mockCollectionData} />);
+      expect(screen.queryByTestId('course-skills')).not.toBeInTheDocument();
+    });
+
+    it("lists the course's skill codes, falling back to se_skills, with its skill framework", () => {
+      const withSkills: CollectionData = {
+        ...mockCollectionData,
+        hierarchyRoot: { ...mockCollectionData.hierarchyRoot, se_skills: ['hand-hygiene'], competencyFramework: 'nursing_fw' },
+      };
+      render(<CollectionOverview collectionData={withSkills} />);
+      expect(screen.getByTestId('course-skills')).toHaveTextContent('hand-hygiene');
+      expect(screen.getByTestId('course-skills')).toHaveAttribute('data-framework', 'nursing_fw');
     });
   });
 });

@@ -28,6 +28,8 @@ export const WORKSPACE_PRIMARY_CATEGORY_FILTER = [
   'Course',
   'Digital Textbook',
   'Question paper',
+  'Evaluation Course',
+  'Learning Path',
   'Dynamic Course Assessment',
   'Dynamic QuestionSet',
 ] as const;
@@ -68,13 +70,15 @@ export function getPrimaryCategoryForTypeFilter(
 ): string[] | undefined {
   switch (filter) {
     case 'course':
-      return ['Course', 'Digital Textbook'];
+      return ['Course', 'Digital Textbook', 'Evaluation Course'];
     case 'content':
       return ['Learning Resource', 'Explanation Content', 'Teacher Resource', 'eTextbook'];
     case 'quiz':
       return ['Practice Question Set', 'Course Assessment', 'Exam Question', 'Question paper', 'Dynamic Course Assessment', 'Dynamic QuestionSet'];
     case 'collection':
       return ['Content Playlist', 'Digital Textbook'];
+    case 'learningPath':
+      return ['Learning Path'];
     case 'all':
     default:
       return undefined;

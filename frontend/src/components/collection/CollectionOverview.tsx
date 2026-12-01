@@ -5,6 +5,9 @@ import type { CollectionData } from "@/types/collectionTypes";
 import { ContentPlayer } from "@/components/players";
 import PageLoader from "@/components/common/PageLoader";
 import { Toaster } from "@/components/common/Toaster";
+import { CourseSkillsSection } from "./CourseSkillsSection";
+import { skillSource } from "@/services/learningPath/learningPathMapper";
+import { useSkillFields } from "@/hooks/useSkillFields";
 
 interface CollectionOverviewProps {
   collectionData: CollectionData;
@@ -46,6 +49,12 @@ const CollectionOverview = ({
   objectRollup,
 }: CollectionOverviewProps) => {
   const { t } = useAppI18n();
+  const root = collectionData.hierarchyRoot;
+  // A course's skill tags live in its skill-framework field (`cuisine`, ...), not always `skill`.
+  // Shown once the field is known: read under the default `skill` field, a course whose framework
+  // stores its skills elsewhere would first show the wrong list.
+  const { fieldOf, isLoading: fieldLoading } = useSkillFields([root?.competencyFramework]);
+  const skillCodes = root && !fieldLoading ? skillSource(root, fieldOf(root.competencyFramework)) : [];
 
   return (
     <div className="collection-overview-container">
@@ -144,6 +153,13 @@ const CollectionOverview = ({
           <p className="collection-description">
             {collectionData.description}
           </p>
+
+          {skillCodes.length > 0 && (
+            <CourseSkillsSection
+              codes={skillCodes}
+              frameworkId={root?.competencyFramework}
+            />
+          )}
 
           {/* Best Suited For */}
           <div>

@@ -60,6 +60,35 @@ export interface HierarchyContentNode {
   maxAttempts?: number;
   /** ISO timestamp of the course's most recent publish (from /course/v1/hierarchy). */
   lastPublishedOn?: string;
+  /** Sunbird object type (e.g. 'Content', 'QuestionSet') — used to detect assessment courses in a Learning Path. */
+  objectType?: string;
+  /** Learning Path consumption policy (root-level only): Fixed | Diagnostic | PriorLearning. */
+  policy?: string;
+  /** Sort order among siblings (Levels, framework categories). */
+  index?: number;
+  /**
+   * THREE SIMILAR NAMES, TWO DIFFERENT AXES. Do not merge them blindly.
+   *
+   * `skill` and `se_skills` are TAXONOMY discovery facets: human-readable labels such as
+   * "Data literacy", used for browse and search scoping.
+   *
+   * `skill` is the COMPETENCY field: leaf term CODES such as "dosage-calculation", which is what
+   * evidence, roles and the gap are keyed on. It replaced `competencies`, which held labels.
+   * NOTE it is `skill`, singular - the plural `skills` is a DIFFERENT, pre-existing taxonomy field
+   * locked to [Listening, Speaking, Reading, Writing, Touch, Gestures, Draw]; Knowlg rejects a
+   * competency code written there. Content carries framework terms under the category's own name,
+   * and the leaf category is `skill`.
+   *
+   * Codes are not display strings. Anything rendering `skills` to a learner must resolve or
+   * de-slug it first, or the page shows raw slugs.
+   */
+  skill?: string[];
+  se_skills?: string[];
+  /** The Learning Path root only: the role the programme is built for. */
+  targetRole?: string;
+  competencyFramework?: string;
+  /** Taxonomy framework the content was authored against (the source of its `skill` terms). */
+  framework?: string;
 }
 
 export interface CourseHierarchyResponse {
