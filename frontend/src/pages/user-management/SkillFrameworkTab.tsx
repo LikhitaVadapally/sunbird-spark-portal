@@ -14,6 +14,9 @@ import { TermSheetWorkflow } from './skill-framework/TermSheetWorkflow';
 import { frameworkStatusLabel } from './skill-framework/frameworkStatus';
 import { frameworkLevelsOf } from './skill-framework/frameworkLevels';
 import { describeFrameworkError } from './skill-framework/frameworkErrors';
+import { StepTrain, type TrainStep } from './skill-framework/StepTrain';
+import { FrameworkHelp, type HelpSection } from './skill-framework/FrameworkHelp';
+import { NO_PROGRESS, WORKFLOW_STEPS, workflowStepStates, type WorkflowProgress, type WorkflowStep } from './skill-framework/workflowSteps';
 
 interface SkillFrameworkTabProps {
   /** The admin's root-org channel; a new framework belongs to it. */
@@ -34,16 +37,56 @@ export function SkillFrameworkTab({ channel, orgName }: SkillFrameworkTabProps) 
   const { t } = useAppI18n();
   const [selected, setSelected] = useState<{ framework: CompetencyFrameworkDetails; isNew: boolean } | null>(null);
   const [confirmRetire, setConfirmRetire] = useState(false);
+  const [progress, setProgress] = useState<WorkflowProgress>(NO_PROGRESS);
+  const [help, setHelp] = useState<{ open: boolean; section?: HelpSection }>({ open: false });
   const retire = useRetireCompetencyFramework();
 
   const choose = (next: typeof selected) => {
     retire.reset();
+    setProgress(NO_PROGRESS);
     setSelected(next);
   };
+
+  // The levels every hint and example names: the open framework's own, else the defaults a new one gets.
+  const attachedLevels = selected ? frameworkLevelsOf(selected.framework) : [];
+  const levels = attachedLevels.length ? attachedLevels : SKILL_FRAMEWORK_CATEGORIES;
+
+  const states = workflowStepStates(Boolean(selected), progress);
+  // Back to a finished step: the framework step reopens the picker, the rest scroll to their section.
+  const goTo: Partial<Record<WorkflowStep, () => void>> = {
+    framework: () => choose(null),
+    download: () => document.getElementById('sf-step-download')?.scrollIntoView({ behavior: 'smooth' }),
+    check: () => document.getElementById('sf-step-check')?.scrollIntoView({ behavior: 'smooth' }),
+    save: () => document.getElementById('sf-step-save')?.scrollIntoView({ behavior: 'smooth' }),
+  };
+  const trainSteps: TrainStep[] = WORKFLOW_STEPS.map((step) => ({
+    key: step,
+    label: t(`userManagement.skillFramework.train.steps.${step}`),
+    state: states[step],
+    onSelect: goTo[step],
+  }));
+
+  const header = (
+    <>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          className="text-sm underline text-sunbird-theme-accent"
+          onClick={() => setHelp({ open: true, section: 'concepts' })}
+          data-testid="skill-framework-help-open"
+        >
+          {t('userManagement.skillFramework.help.open')}
+        </button>
+      </div>
+      <StepTrain steps={trainSteps} testId="skill-framework-train" />
+      <FrameworkHelp open={help.open} section={help.section} levels={levels} onOpenChange={(open) => setHelp({ open })} />
+    </>
+  );
 
   if (!selected) {
     return (
       <div className="flex flex-col gap-4" data-testid="skill-framework-tab">
+        {header}
         <p className="text-sm text-sunbird-gray-75">{t('userManagement.skillFramework.intro')}</p>
         <FrameworkPicker
           channel={channel}
@@ -56,15 +99,15 @@ export function SkillFrameworkTab({ channel, orgName }: SkillFrameworkTabProps) 
 
   const { framework, isNew } = selected;
   const status = framework.status ?? '';
-  // The Category values a sheet may use: the framework's attached levels, else the ones a new framework gets.
-  const attached = frameworkLevelsOf(framework).map((l) => l.code);
-  const categoryCodes = attached.length ? attached : SKILL_FRAMEWORK_CATEGORIES.map((c) => c.code);
+  // The Category values a sheet may use.
+  const categoryCodes = levels.map((l) => l.code);
   // Nothing to export yet - just created, or opened later with no terms - so only the template is offered.
   const hasSkills = (framework.categories ?? []).some((c) => (c.terms?.length ?? 0) > 0);
   const isEmpty = isNew || !hasSkills;
 
   return (
     <div className="flex flex-col gap-4" data-testid="skill-framework-tab">
+      {header}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-medium" data-testid="skill-framework-selected">
@@ -118,6 +161,8 @@ export function SkillFrameworkTab({ channel, orgName }: SkillFrameworkTabProps) 
         isEmpty={isEmpty}
         categoryCodes={categoryCodes}
         editBlocked={FRAMEWORK_EDIT_BLOCKED_STATUSES.includes(status)}
+        onProgress={setProgress}
+        onOpenColumnHelp={() => setHelp({ open: true, section: 'columns' })}
       />
     </div>
   );

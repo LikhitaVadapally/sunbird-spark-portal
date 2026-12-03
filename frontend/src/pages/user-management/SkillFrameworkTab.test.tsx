@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { SkillFrameworkTab } from './SkillFrameworkTab';
 import * as hooks from '@/hooks/useCompetencyFrameworkAdmin';
@@ -364,6 +364,50 @@ describe('SkillFrameworkTab', () => {
       retire.error = Object.assign(new Error('nope'), { status: 403 });
       openDraft();
       expect(screen.getByTestId('skill-framework-retire-error')).toBeInTheDocument();
+    });
+  });
+
+  describe('step train and help', () => {
+    const state = (step: string) => screen.getByTestId(`skill-framework-train-${step}`).getAttribute('data-state');
+
+    it('starts at the framework step and moves on as a framework opens and a file is chosen', () => {
+      renderTab();
+      expect(state('framework')).toBe('current');
+      openFramework();
+      expect(state('framework')).toBe('done');
+      expect(state('download')).toBe('current');
+      chooseFile();
+      expect(state('download')).toBe('done');
+      expect(state('check')).toBe('current');
+    });
+
+    it('flags the check step when the sheet has errors', () => {
+      validate.data = { valid: false, summary: { ...summary, errors: 1 }, rows: [] };
+      renderTab();
+      openFramework();
+      chooseFile();
+      expect(state('check')).toBe('problem');
+      expect(state('save')).toBe('upcoming');
+    });
+
+    it('goes back to the framework picker from the done framework step', () => {
+      renderTab();
+      openFramework();
+      fireEvent.click(within(screen.getByTestId('skill-framework-train-framework')).getByRole('button'));
+      expect(screen.getByTestId('skill-framework-picker')).toBeInTheDocument();
+    });
+
+    it("opens the help drawer with the open framework's levels", () => {
+      renderTab();
+      openFramework();
+      fireEvent.click(screen.getByTestId('skill-framework-column-help'));
+      expect(screen.getByTestId('skill-framework-help-levels')).toHaveTextContent('skill');
+    });
+
+    it('opens the help drawer before a framework is picked, with the default levels', () => {
+      renderTab();
+      fireEvent.click(screen.getByTestId('skill-framework-help-open'));
+      expect(screen.getByTestId('skill-framework-help-levels')).toHaveTextContent('competencyarea');
     });
   });
 });

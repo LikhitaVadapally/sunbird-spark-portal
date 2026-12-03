@@ -1363,14 +1363,14 @@
       "retireDescription": "It will be hidden from every framework picker. This can't be undone.",
       "newHint": "This framework has no skills yet. Download the blank template, add one row per skill, then upload it. In the Category column use: {{categories}}.",
       "steps": {
-        "download": "1. Download the spreadsheet",
-        "downloadTemplate": "1. Download the template",
-        "upload": "2. Upload your edited CSV",
-        "review": "3. Review the preview",
-        "commit": "4. Save draft",
-        "publish": "5. Publish"
+        "download": "Download the spreadsheet",
+        "downloadTemplate": "Download the template",
+        "upload": "Upload your edited CSV",
+        "review": "Review the preview",
+        "commit": "Save draft",
+        "publish": "Publish"
       },
-      "templateHint": "It has the columns the upload expects: Category, Name, Code, Associated Terms and Description.",
+      "templateHint": "It has the columns the upload expects: Category, Name, Code, Associated Terms and Description. Add one row per item; its Category is one of: {{categories}}.",
       "downloadHint": "Each row is one item, and its Category column is one of: {{categories}}. Link each item to its parent in Associated Terms (category:code). Start from the current export so nothing is left out by accident.",
       "downloadCurrent": "Download current skills",
       "downloadTemplate": "Download blank template",
@@ -1444,6 +1444,48 @@
         "Review": "In review",
         "Processing": "Processing",
         "Live": "Live"
+      },
+      "train": {
+        "label": "Steps",
+        "stepOf": "Step {{n}} of {{total}}",
+        "goBack": "Go back to {{step}}",
+        "state": {
+          "done": "done",
+          "current": "current step",
+          "upcoming": "not started",
+          "problem": "needs attention"
+        },
+        "steps": {
+          "framework": "Framework & levels",
+          "download": "Download sheet",
+          "check": "Upload & check",
+          "save": "Save draft",
+          "publish": "Publish"
+        }
+      },
+      "help": {
+        "open": "How does this work?",
+        "title": "How skill frameworks work",
+        "framework": "A skill framework is your organisation's list of skills, grouped into levels. Courses are tagged with its skills, and learners earn a skill by finishing a course that teaches it.",
+        "levelsTitle": "Levels",
+        "levelsBody": "Levels go from broad to specific. Only the last level holds skills; the levels above it group them. This framework uses:",
+        "skillsLevel": "skills",
+        "skillTitle": "What is a skill?",
+        "skillBody": "Something a learner can do and be measured on, such as \"Hand hygiene\" or \"Writing SQL queries\". Keep each one small enough for a single course to teach.",
+        "columnsTitle": "The spreadsheet, column by column",
+        "columns": {
+          "category": "Which level the row belongs to. Use one of: {{codes}}.",
+          "name": "The name people see.",
+          "code": "A short ID, unique within its level. It can't be changed or reused later, even after the item is retired.",
+          "associatedTerms": "The item this row sits under, written level:code (for example {{example}}). Leave it empty for the top level. Separate several with commas.",
+          "description": "Optional. A sentence saying what it covers."
+        },
+        "exampleTitle": "Example",
+        "tipsTitle": "Before you upload",
+        "tipStartFromExport": "Editing an existing framework? Start from \"Download current skills\": anything missing from your file is retired.",
+        "tipTextCodes": "Spreadsheet apps can turn codes like 001 or 1-2 into numbers or dates. Format the Code column as Text.",
+        "tipDryRun": "Validate is a dry run: nothing is saved until Save draft, and learners see nothing until you Publish.",
+        "columnGuideLink": "What goes in each column?"
       }
     }
   },

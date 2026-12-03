@@ -11,6 +11,7 @@ import { buildBlankTermSheet } from '@/services/CompetencyFrameworkService';
 import { TermSheetReport } from './TermSheetReport';
 import { CommitConfirm } from './CommitConfirm';
 import { describeFrameworkError } from './frameworkErrors';
+import type { WorkflowProgress } from './workflowSteps';
 
 interface TermSheetWorkflowProps {
   frameworkId: string;
@@ -20,6 +21,10 @@ interface TermSheetWorkflowProps {
   categoryCodes: readonly string[];
   /** Blocked statuses (Review/Processing) get a banner; the server rejects the upload anyway. */
   editBlocked: boolean;
+  /** Reports how far the admin has got, for the step train above. */
+  onProgress?: (progress: WorkflowProgress) => void;
+  /** Opens the help drawer at the column guide. */
+  onOpenColumnHelp?: () => void;
 }
 
 const stepTitle = 'font-medium text-sm';
@@ -57,7 +62,9 @@ const saveExport = async (url: string, frameworkId: string): Promise<boolean> =>
  * (dry run) -> review and commit -> publish. Skills only; roles are authored on the Competency
  * Role tab.
  */
-export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes, editBlocked }: TermSheetWorkflowProps) {
+export function TermSheetWorkflow({
+  frameworkId, isEmpty = false, categoryCodes, editBlocked, onProgress, onOpenColumnHelp,
+}: TermSheetWorkflowProps) {
   const { t } = useAppI18n();
   const download = useDownloadTermSheet();
   const validate = useValidateTermSheet();
@@ -66,6 +73,8 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
   const [file, setFile] = useState<File | null>(null);
   // The export URL to offer as a link, set only when saving it directly failed.
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  // The blank template is built in the browser, so no mutation records that it was saved.
+  const [templateSaved, setTemplateSaved] = useState(false);
 
   useEffect(() => {
     // Keyed on submittedAt too, so a second click saves again even if the URL is unchanged.
@@ -84,6 +93,22 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
 
   const report = validate.data;
   const committed = commit.data?.committed === true;
+
+  const progress: WorkflowProgress = {
+    downloaded: templateSaved || download.isSuccess,
+    fileChosen: file !== null,
+    checkFailed: Boolean(validate.error) || report?.valid === false,
+    checkPassed: report?.valid === true,
+    saveFailed: Boolean(commit.error) || (commit.data !== undefined && !committed),
+    saved: committed,
+    publishFailed: Boolean(publish.error),
+    published: publish.isSuccess,
+  };
+  const progressKey = JSON.stringify(progress);
+  useEffect(() => {
+    onProgress?.(progress);
+  // Keyed on the values: `progress` is a new object every render.
+  }, [progressKey]);
 
   const chooseFile = (next: File | null) => {
     // A new file invalidates every result computed from the old one.
@@ -107,9 +132,9 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
         </p>
       )}
 
-      <section className="flex flex-col gap-2">
+      <section id="sf-step-download" className="flex flex-col gap-2">
         <h3 className={stepTitle}>{t(isEmpty ? 'userManagement.skillFramework.steps.downloadTemplate' : 'userManagement.skillFramework.steps.download')}</h3>
-        <p className="text-sm text-sunbird-gray-75">{isEmpty ? t('userManagement.skillFramework.templateHint') : t('userManagement.skillFramework.downloadHint', { categories: categoryCodes.join(', ') })}</p>
+        <p className="text-sm text-sunbird-gray-75">{isEmpty ? t('userManagement.skillFramework.templateHint', { categories: categoryCodes.join(', ') }) : t('userManagement.skillFramework.downloadHint', { categories: categoryCodes.join(', ') })}</p>
         <div className="flex flex-wrap gap-2">
           {!isEmpty && (
             <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate(frameworkId)} data-testid="skill-framework-download">
@@ -118,7 +143,7 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
           )}
           {/* Only for an empty framework: a sheet built from the blank template would retire every existing skill it leaves out. */}
           {isEmpty && (
-            <Button variant="outline" onClick={() => saveBlankTemplate(frameworkId)} data-testid="skill-framework-template">
+            <Button variant="outline" onClick={() => { saveBlankTemplate(frameworkId); setTemplateSaved(true); }} data-testid="skill-framework-template">
               {t('userManagement.skillFramework.downloadTemplate')}
             </Button>
           )}
@@ -130,9 +155,14 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
           </a>
         )}
         {download.error && <p className="text-sm text-sunbird-brick" role="alert">{describeFrameworkError(download.error, t)}</p>}
+        {onOpenColumnHelp && (
+          <button type="button" className="self-start text-sm underline text-sunbird-theme-accent" onClick={onOpenColumnHelp} data-testid="skill-framework-column-help">
+            {t('userManagement.skillFramework.help.columnGuideLink')}
+          </button>
+        )}
       </section>
 
-      <section className="flex flex-col gap-2">
+      <section id="sf-step-check" className="flex flex-col gap-2">
         <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.upload')}</h3>
         <input
           type="file"
@@ -150,7 +180,7 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
       </section>
 
       {report && (
-        <section className="flex flex-col gap-3">
+        <section id="sf-step-review" className="flex flex-col gap-3">
           <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.review')}</h3>
           <p className={`text-sm ${report.valid ? 'text-sunbird-gray-75' : 'text-sunbird-brick'}`} data-testid="skill-framework-validity">
             {report.valid ? t('userManagement.skillFramework.validNoWrites') : t('userManagement.skillFramework.invalid')}
@@ -180,7 +210,7 @@ export function TermSheetWorkflow({ frameworkId, isEmpty = false, categoryCodes,
 
       {commit.error && <p className="text-sm text-sunbird-brick" role="alert">{describeFrameworkError(commit.error, t)}</p>}
       {commit.data && (
-        <section className="flex flex-col gap-3" data-testid="skill-framework-commit-result">
+        <section id="sf-step-save" className="flex flex-col gap-3" data-testid="skill-framework-commit-result">
           <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.commit')}</h3>
           <p className={`text-sm ${committed ? 'text-sunbird-success-green' : 'text-sunbird-brick'}`}>
             {committed
