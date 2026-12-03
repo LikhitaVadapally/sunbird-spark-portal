@@ -1346,14 +1346,14 @@
       "retireDescription": "Deixará de aparecer em todas as listas de referenciais. Esta ação não pode ser desfeita.",
       "newHint": "Este referencial ainda não tem habilidades. Transfira o modelo em branco, adicione uma linha por habilidade e depois carregue-o. Na coluna Category use: {{categories}}.",
       "steps": {
-        "download": "1. Transferir a folha de cálculo",
-        "downloadTemplate": "1. Transferir o modelo",
-        "upload": "2. Carregar o seu CSV editado",
-        "review": "3. Rever a pré-visualização",
-        "commit": "4. Guardar rascunho",
-        "publish": "5. Publicar"
+        "download": "Transferir a folha de cálculo",
+        "downloadTemplate": "Transferir o modelo",
+        "upload": "Carregar o seu CSV editado",
+        "review": "Rever a pré-visualização",
+        "commit": "Guardar rascunho",
+        "publish": "Publicar"
       },
-      "templateHint": "Tem as colunas que o carregamento espera: Category, Name, Code, Associated Terms e Description.",
+      "templateHint": "Tem as colunas esperadas: Category, Name, Code, Associated Terms e Description. Adicione uma linha por item; a sua Category é uma de: {{categories}}.",
       "downloadHint": "Cada linha é um item, e a sua coluna Category é uma destas: {{categories}}. Ligue cada item ao seu pai em Associated Terms (categoria:código). Comece pela exportação atual para não deixar nada de fora por engano.",
       "downloadCurrent": "Transferir as habilidades atuais",
       "downloadTemplate": "Transferir o modelo em branco",
@@ -1427,6 +1427,48 @@
         "Review": "Em revisão",
         "Processing": "Em processamento",
         "Live": "Publicado"
+      },
+      "train": {
+        "label": "Etapas",
+        "stepOf": "Etapa {{n}} de {{total}}",
+        "goBack": "Voltar para {{step}}",
+        "state": {
+          "done": "concluída",
+          "current": "etapa atual",
+          "upcoming": "não iniciada",
+          "problem": "precisa de atenção"
+        },
+        "steps": {
+          "framework": "Referencial e níveis",
+          "download": "Transferir folha",
+          "check": "Carregar e verificar",
+          "save": "Guardar rascunho",
+          "publish": "Publicar"
+        }
+      },
+      "help": {
+        "open": "Como funciona?",
+        "title": "Como funcionam os referenciais de habilidades",
+        "framework": "Um referencial de habilidades é a lista de habilidades da sua organização, agrupadas em níveis. Os cursos são associados às suas habilidades, e o formando obtém uma habilidade ao concluir um curso que a ensina.",
+        "levelsTitle": "Níveis",
+        "levelsBody": "Os níveis vão do mais geral ao mais específico. Só o último nível contém habilidades; os níveis acima agrupam-nas. Este referencial usa:",
+        "skillsLevel": "habilidades",
+        "skillTitle": "O que é uma habilidade?",
+        "skillBody": "Algo que o formando sabe fazer e em que pode ser avaliado, como \"Higiene das mãos\" ou \"Escrever consultas SQL\". Mantenha cada uma suficientemente pequena para um único curso a ensinar.",
+        "columnsTitle": "A folha de cálculo, coluna a coluna",
+        "columns": {
+          "category": "O nível ao qual a linha pertence. Use um de: {{codes}}.",
+          "name": "O nome exibido.",
+          "code": "Um identificador curto, único no seu nível. Não pode ser alterado nem reutilizado depois, mesmo após o item ser retirado.",
+          "associatedTerms": "O item sob o qual esta linha fica, no formato nível:código (por exemplo {{example}}). Deixe vazio no primeiro nível. Separe vários com vírgulas.",
+          "description": "Opcional. Uma frase dizendo o que abrange."
+        },
+        "exampleTitle": "Exemplo",
+        "tipsTitle": "Antes de carregar",
+        "tipStartFromExport": "Está a editar um referencial existente? Comece por \"Transferir as habilidades atuais\": o que faltar no seu ficheiro é retirado.",
+        "tipTextCodes": "As folhas de cálculo podem transformar códigos como 001 ou 1-2 em números ou datas. Formate a coluna Code como Texto.",
+        "tipDryRun": "Validar é um ensaio: nada é guardado até \"Guardar rascunho\", e os formandos não veem nada até publicar.",
+        "columnGuideLink": "O que vai em cada coluna?"
       }
     }
   },
