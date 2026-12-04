@@ -7,10 +7,11 @@ import {
   usePublishCompetencyFramework,
   useValidateTermSheet,
 } from '@/hooks/useCompetencyFrameworkAdmin';
-import { buildBlankTermSheet } from '@/services/CompetencyFrameworkService';
 import { TermSheetReport } from './TermSheetReport';
 import { CommitConfirm } from './CommitConfirm';
+import { PublishStep } from './PublishStep';
 import { describeFrameworkError } from './frameworkErrors';
+import { saveBlankTemplate, saveExport } from './termSheetFiles';
 import type { WorkflowProgress } from './workflowSteps';
 
 interface TermSheetWorkflowProps {
@@ -19,6 +20,8 @@ interface TermSheetWorkflowProps {
   isEmpty?: boolean;
   /** The framework's level codes, top to bottom: the values a sheet's Category column may use. */
   categoryCodes: readonly string[];
+  /** Level code -> display name, for the result table. */
+  levelNames?: Readonly<Record<string, string>>;
   /** Blocked statuses (Review/Processing) get a banner; the server rejects the upload anyway. */
   editBlocked: boolean;
   /** Reports how far the admin has got, for the step train above. */
@@ -29,41 +32,13 @@ interface TermSheetWorkflowProps {
 
 const stepTitle = 'font-medium text-sm';
 
-const saveBlob = (blob: Blob, fileName: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-};
-
-const saveBlankTemplate = (frameworkId: string) =>
-  saveBlob(new Blob([buildBlankTermSheet()], { type: 'text/csv;charset=utf-8;' }), `${frameworkId}-skills.csv`);
-
-/**
- * Saves the exported CSV in one click: fetch it from cloud storage and save it as a file, with no
- * new tab. Resolves false if the fetch fails (e.g. the bucket does not allow CORS), so the caller
- * can fall back to a plain link.
- */
-const saveExport = async (url: string, frameworkId: string): Promise<boolean> => {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return false;
-    saveBlob(await res.blob(), `${frameworkId}-skills.csv`);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 /**
  * The five steps after a framework is picked: download -> (edit offline) -> upload and validate
  * (dry run) -> review and commit -> publish. Skills only; roles are authored on the Competency
  * Role tab.
  */
 export function TermSheetWorkflow({
-  frameworkId, isEmpty = false, categoryCodes, editBlocked, onProgress, onOpenColumnHelp,
+  frameworkId, isEmpty = false, categoryCodes, levelNames, editBlocked, onProgress, onOpenColumnHelp,
 }: TermSheetWorkflowProps) {
   const { t } = useAppI18n();
   const download = useDownloadTermSheet();
@@ -75,6 +50,8 @@ export function TermSheetWorkflow({
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   // The blank template is built in the browser, so no mutation records that it was saved.
   const [templateSaved, setTemplateSaved] = useState(false);
+  // Bumped to clear the file input, which React can't reset through its value.
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   useEffect(() => {
     // Keyed on submittedAt too, so a second click saves again even if the URL is unchanged.
@@ -117,6 +94,17 @@ export function TermSheetWorkflow({
     commit.reset();
     publish.reset();
   };
+
+  const makeMoreChanges = () => {
+    chooseFile(null);
+    download.reset();
+    setTemplateSaved(false);
+    setFallbackUrl(null);
+    setFileInputKey((n) => n + 1);
+    requestAnimationFrame(() => document.getElementById('sf-step-download')?.scrollIntoView({ behavior: 'smooth' }));
+  };
+  // Once live, this round's results collapse into the publish summary.
+  const done = publish.isSuccess;
 
   const runValidate = () => {
     if (!file) return;
@@ -165,6 +153,7 @@ export function TermSheetWorkflow({
       <section id="sf-step-check" className="flex flex-col gap-2">
         <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.upload')}</h3>
         <input
+          key={fileInputKey}
           type="file"
           accept=".csv,text/csv"
           className="text-sm"
@@ -179,7 +168,7 @@ export function TermSheetWorkflow({
         {validate.error && <p className="text-sm text-sunbird-brick" role="alert" data-testid="skill-framework-validate-error">{describeFrameworkError(validate.error, t)}</p>}
       </section>
 
-      {report && (
+      {report && !done && (
         <section id="sf-step-review" className="flex flex-col gap-3">
           <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.review')}</h3>
           <p className={`text-sm ${report.valid ? 'text-sunbird-gray-75' : 'text-sunbird-brick'}`} data-testid="skill-framework-validity">
@@ -195,7 +184,13 @@ export function TermSheetWorkflow({
             ]}
             rows={report.rows ?? []}
             fileWarnings={report.fileWarnings}
+            levelNames={levelNames}
           />
+          {(report.summary.unchanged ?? 0) > 0 && (
+            <p className="text-sm text-sunbird-gray-75" data-testid="skill-framework-unchanged">
+              {t('userManagement.skillFramework.unchangedNote', { count: report.summary.unchanged })}
+            </p>
+          )}
           {report.valid && file && !committed && (
             <CommitConfirm
               key={`${file.name}-${file.lastModified}`}
@@ -209,7 +204,7 @@ export function TermSheetWorkflow({
       )}
 
       {commit.error && <p className="text-sm text-sunbird-brick" role="alert">{describeFrameworkError(commit.error, t)}</p>}
-      {commit.data && (
+      {commit.data && !done && (
         <section id="sf-step-save" className="flex flex-col gap-3" data-testid="skill-framework-commit-result">
           <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.commit')}</h3>
           <p className={`text-sm ${committed ? 'text-sunbird-success-green' : 'text-sunbird-brick'}`}>
@@ -219,29 +214,28 @@ export function TermSheetWorkflow({
                 ? t('userManagement.skillFramework.commitPartial')
                 : t('userManagement.skillFramework.commitRejected')}
           </p>
+          {/* After a save the rows were already listed at validate, so only the counts are shown; a failed save lists the rows that failed. */}
           <TermSheetReport
             testId="skill-framework-commit-report"
             counts={committed
               ? [['created', commit.data.summary.created], ['updated', commit.data.summary.updated], ['retired', commit.data.summary.retired]]
               : [['errors', commit.data.summary.errors], ['warnings', commit.data.summary.warnings]]}
-            rows={commit.data.rows ?? []}
+            rows={committed ? undefined : commit.data.rows ?? []}
             fileWarnings={commit.data.fileWarnings}
+            levelNames={levelNames}
           />
         </section>
       )}
 
       {committed && (
-        <section className="flex flex-col gap-2">
-          <h3 className={stepTitle}>{t('userManagement.skillFramework.steps.publish')}</h3>
-          {/* Publish works straight from Draft, so there is no review hand-off (review|reject) step. */}
-          <div>
-            <Button disabled={publish.isPending || publish.isSuccess} onClick={() => publish.mutate(frameworkId)} data-testid="skill-framework-publish">
-              {publish.isPending ? t('userManagement.skillFramework.publishing') : t('userManagement.skillFramework.publish')}
-            </Button>
-          </div>
-          {publish.isSuccess && <p className="text-sm text-sunbird-success-green" data-testid="skill-framework-published">{t('userManagement.skillFramework.published')}</p>}
-          {publish.error && <p className="text-sm text-sunbird-brick" role="alert">{describeFrameworkError(publish.error, t)}</p>}
-        </section>
+        <PublishStep
+          isPending={publish.isPending}
+          isSuccess={publish.isSuccess}
+          error={publish.error}
+          saved={commit.data?.summary ?? {}}
+          onPublish={() => publish.mutate(frameworkId)}
+          onMakeMoreChanges={makeMoreChanges}
+        />
       )}
     </div>
   );

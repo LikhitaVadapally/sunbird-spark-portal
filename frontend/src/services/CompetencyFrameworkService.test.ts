@@ -99,6 +99,6 @@ describe('CompetencyFrameworkService', () => {
   });
 
   it('builds a blank template with exactly the headers TermSheetReader requires', () => {
-    expect(buildBlankTermSheet()).toBe('Category,Name,Code,Associated Terms,Description\n');
+    expect(buildBlankTermSheet()).toBe('Category,Name,Associated Terms,Description\n');
   });
 });

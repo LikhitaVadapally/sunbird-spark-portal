@@ -20,6 +20,16 @@ export function CommitConfirm({ summary, fileName, isPending, onCommit }: Commit
   const { t } = useAppI18n();
   const [acknowledged, setAcknowledged] = useState(false);
   const retiring = summary.toRetire;
+  // A re-upload of an unchanged sheet: saving would write nothing, so don't offer it.
+  const nothing = summary.toCreate + summary.toUpdate + retiring === 0;
+
+  if (nothing) {
+    return (
+      <section className="rounded-lg border border-border p-4" data-testid="skill-framework-confirm">
+        <p className="text-sm" data-testid="skill-framework-nothing">{t('userManagement.skillFramework.confirm.nothing')}</p>
+      </section>
+    );
+  }
 
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border p-4" data-testid="skill-framework-confirm">

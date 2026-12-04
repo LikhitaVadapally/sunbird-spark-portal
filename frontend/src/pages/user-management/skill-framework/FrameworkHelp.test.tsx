@@ -15,9 +15,9 @@ const levels = [
 describe('exampleRows', () => {
   it('builds one row per level, each linked to the level above, in column order', () => {
     expect(exampleRows(levels)).toEqual([
-      ['area', 'Area 1', 'area1', '', ''],
-      ['competency', 'Competency 1', 'competency1', 'area:area1', ''],
-      ['skill', 'Skill 1', 'skill1', 'competency:competency1', ''],
+      ['area', 'Area 1', '', ''],
+      ['competency', 'Competency 1', 'area:Area 1', ''],
+      ['skill', 'Skill 1', 'competency:Competency 1', ''],
     ]);
   });
 });

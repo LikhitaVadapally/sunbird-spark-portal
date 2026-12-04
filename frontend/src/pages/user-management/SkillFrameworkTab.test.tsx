@@ -328,6 +328,59 @@ describe('SkillFrameworkTab', () => {
     expect(commit.mutate).toHaveBeenCalledWith({ frameworkId: 'fw_a', file });
   });
 
+  it('lists rows by level name and skill name, not codes', () => {
+    read.mutate = vi.fn((id: string, opts?: { onSuccess?: (fw: unknown) => void }) =>
+      opts?.onSuccess?.({ identifier: id, status: 'Live', categories: [{ code: 'skill', name: 'Clinical skill', terms: [{ code: 's1' }] }] }));
+    validate.data = { valid: true, summary, rows: [{ index: 0, rowType: 'create', category: 'skill', code: 'hand_hygiene', name: 'Hand hygiene', status: 'SUCCESS' }] };
+    renderTab();
+    openFramework();
+    chooseFile();
+    const row = screen.getByTestId('skill-framework-report-row');
+    expect(row).toHaveTextContent('Clinical skill');
+    expect(row).toHaveTextContent('Hand hygiene');
+    expect(row).not.toHaveTextContent('hand_hygiene');
+  });
+
+  it('lists the rows once: at the check, not again after the save', () => {
+    const rows = [{ index: 0, rowType: 'create', category: 'skill', code: 's1', name: 'S1', status: 'SUCCESS' }];
+    validate.data = { valid: true, summary, rows };
+    commit.data = { committed: true, summary: { created: 1, updated: 0, retired: 0 }, rows };
+    renderTab();
+    openFramework();
+    chooseFile();
+    expect(screen.getAllByTestId('skill-framework-report-row')).toHaveLength(1);
+    expect(screen.queryByTestId('skill-framework-commit-report-row')).not.toBeInTheDocument();
+  });
+
+  it('notes unchanged rows and offers no save when nothing changes', () => {
+    validate.data = { valid: true, summary: { ...summary, toCreate: 0, toUpdate: 0, toRetire: 0, unchanged: 5 }, rows: [] };
+    renderTab();
+    openFramework();
+    chooseFile();
+    expect(screen.getByTestId('skill-framework-unchanged')).toHaveTextContent('"count":5');
+    expect(screen.getByTestId('skill-framework-nothing')).toBeInTheDocument();
+    expect(screen.queryByTestId('skill-framework-commit')).not.toBeInTheDocument();
+  });
+
+  it('collapses to a summary once published, and starts the next round from there', () => {
+    read.mutate = vi.fn((id: string, opts?: { onSuccess?: (fw: unknown) => void }) =>
+      opts?.onSuccess?.({ identifier: id, status: 'Draft', categories: [{ code: 'skill', terms: [] }] }));
+    validate.data = { valid: true, summary, rows: [] };
+    commit.data = { committed: true, summary: { created: 12, updated: 3, retired: 2 }, rows: [] };
+    publish.isSuccess = true;
+    renderTab();
+    openFramework();
+    chooseFile();
+    expect(screen.getByTestId('skill-framework-published')).toHaveTextContent('"created":12');
+    expect(screen.queryByTestId('skill-framework-publish')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('skill-framework-commit-result')).not.toBeInTheDocument();
+    // Saved once, so the framework has skills now: the export is offered, not the blank template.
+    expect(screen.getByTestId('skill-framework-download')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('skill-framework-more-changes'));
+    expect(publish.reset).toHaveBeenCalled();
+    expect(download.reset).toHaveBeenCalled();
+  });
+
   describe('retire', () => {
     const openDraft = () => {
       read.mutate = vi.fn((id: string, opts?: { onSuccess?: (fw: unknown) => void }) => opts?.onSuccess?.({ identifier: id, name: 'Nursing', status: 'Draft', categories: [] }));

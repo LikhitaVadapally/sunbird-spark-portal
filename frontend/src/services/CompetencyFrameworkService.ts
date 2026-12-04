@@ -29,8 +29,12 @@ import { getClient, ApiResponse } from '../lib/http-client';
 const COMPETENCY_FRAMEWORK = '/competency-framework/v3';
 const FRAMEWORK = '/framework/v3';
 
-/** The exact columns TermSheetReader.REQUIRED_HEADERS expects, in download order. */
-export const TERM_SHEET_HEADERS = ['Category', 'Name', 'Code', 'Associated Terms', 'Description'] as const;
+/**
+ * The columns an admin fills in. Code is not among them: Knowlg makes a code from each new skill's
+ * name, so the blank template and the help leave it out. A downloaded sheet still has a Code column,
+ * which is how existing skills are matched on re-upload.
+ */
+export const TERM_SHEET_HEADERS = ['Category', 'Name', 'Associated Terms', 'Description'] as const;
 
 /** One level (Knowlg category) of a skill framework. */
 export interface FrameworkLevel {
@@ -85,13 +89,19 @@ export interface TermIssue {
   msg: string;
 }
 
-/** One row of a validate/commit report. Only rows with an error or a warning are returned. */
+/**
+ * One row of a validate/commit report. Rows that add or change something are returned, plus any row
+ * with an error or a warning; unchanged rows with neither are left out.
+ */
 export interface TermRowOutcome {
   /** 0-based position among the sheet's non-blank data rows (blank rows are not counted). */
   index: number;
-  rowType: 'create' | 'update';
+  /** "unchanged": matched an existing skill and nothing about it changes. */
+  rowType: 'create' | 'update' | 'unchanged';
   category: string;
   code: string;
+  /** The skill's name as written in the sheet. */
+  name?: string;
   /** "OK" | "FAILED" on validate; "SUCCESS" | "FAILED" on commit. */
   status: string;
   errCode?: string;
@@ -107,6 +117,8 @@ export interface TermValidationSummary {
   /** Updates to terms still in Draft/Review. */
   toUpdateDraft: number;
   toRetire: number;
+  /** Rows that matched an existing skill without changing it. */
+  unchanged?: number;
   errors: number;
   warnings: number;
 }
@@ -121,7 +133,7 @@ export interface TermValidationResult {
 export interface TermCommitResult {
   committed: boolean;
   /** On success: created/updated/retired. On failure: errors/warnings. */
-  summary: Partial<Record<'created' | 'updated' | 'retired' | 'errors' | 'warnings', number>>;
+  summary: Partial<Record<'created' | 'updated' | 'retired' | 'unchanged' | 'errors' | 'warnings', number>>;
   rows: TermRowOutcome[];
   fileWarnings?: TermIssue[];
 }

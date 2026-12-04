@@ -1370,8 +1370,8 @@
         "commit": "Save draft",
         "publish": "Publish"
       },
-      "templateHint": "It has the columns the upload expects: Category, Name, Code, Associated Terms and Description. Add one row per item; its Category is one of: {{categories}}.",
-      "downloadHint": "Each row is one item, and its Category column is one of: {{categories}}. Link each item to its parent in Associated Terms (category:code). Start from the current export so nothing is left out by accident.",
+      "templateHint": "It has the columns the upload expects: Category, Name, Associated Terms and Description. Add one row per item; its Category is one of: {{categories}}.",
+      "downloadHint": "Each row is one item, and its Category column is one of: {{categories}}. Link each item to its parent in Associated Terms (level:Name). Leave the Code column as it is: that's how existing skills are matched. Start from the current export so nothing is left out by accident.",
       "downloadCurrent": "Download current skills",
       "downloadTemplate": "Download blank template",
       "preparing": "Preparing…",
@@ -1392,11 +1392,13 @@
       },
       "report": {
         "row": "Row",
-        "term": "Category:Code",
         "action": "Action",
         "details": "Details",
         "create": "Add",
-        "update": "Update"
+        "update": "Update",
+        "level": "Level",
+        "name": "Name",
+        "unchanged": "No change"
       },
       "confirm": {
         "title": "Confirm changes",
@@ -1404,7 +1406,8 @@
         "retireWarning": "{{count}} skills are missing from your file and will be retired. This can't be undone, and their codes can't be reused.",
         "acknowledgeRetire": "I understand {{count}} skills will be permanently retired.",
         "commit": "Save draft",
-        "committing": "Saving draft…"
+        "committing": "Saving draft…",
+        "nothing": "This file matches the framework exactly, so there's nothing to save."
       },
       "committed": "Draft saved. Publish the framework to make the changes live.",
       "commitRejected": "Nothing was saved — the file no longer validates against the framework. Download the current skills and try again.",
@@ -1476,17 +1479,19 @@
         "columns": {
           "category": "Which level the row belongs to. Use one of: {{codes}}.",
           "name": "The name people see.",
-          "code": "A short ID, unique within its level. It can't be changed or reused later, even after the item is retired.",
-          "associatedTerms": "The item this row sits under, written level:code (for example {{example}}). Leave it empty for the top level. Separate several with commas.",
+          "associatedTerms": "The item this row sits under, written level:Name (for example {{example}}). Leave it empty for the top level. Separate several with commas.",
           "description": "Optional. A sentence saying what it covers."
         },
         "exampleTitle": "Example",
         "tipsTitle": "Before you upload",
         "tipStartFromExport": "Editing an existing framework? Start from \"Download current skills\": anything missing from your file is retired.",
-        "tipTextCodes": "Spreadsheet apps can turn codes like 001 or 1-2 into numbers or dates. Format the Code column as Text.",
         "tipDryRun": "Validate is a dry run: nothing is saved until Save draft, and learners see nothing until you Publish.",
-        "columnGuideLink": "What goes in each column?"
-      }
+        "columnGuideLink": "What goes in each column?",
+        "tipKeepCodes": "A downloaded sheet also has a Code column. Leave it as it is: that's how existing skills are matched. New rows don't need a code."
+      },
+      "unchangedNote": "{{count}} rows already match the framework and won't change.",
+      "publishedSummary": "Framework published: {{created}} added, {{updated}} updated, {{retired}} retired.",
+      "makeMoreChanges": "Make more changes"
     }
   },
   "formFields": {
