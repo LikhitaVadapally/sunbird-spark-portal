@@ -1418,7 +1418,7 @@
       "errors": {
         "editBlocked": "This framework is in review or being processed, so its skills cannot be changed right now. Try again once it is back in Draft or Live.",
         "invalidChannel": "Your organisation could not be found. Check your account's organisation and try again.",
-        "duplicateFramework": "A framework with this code already exists. Choose a different code.",
+        "duplicateFramework": "This code is already taken, possibly by a retired framework. Choose a different code.",
         "notFound": "Framework not found. Check the framework ID.",
         "withDetail": "Something went wrong: {{detail}}",
         "generic": "Something went wrong. Please try again."

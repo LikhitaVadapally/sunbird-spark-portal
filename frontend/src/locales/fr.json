@@ -1401,7 +1401,7 @@
       "errors": {
         "editBlocked": "Ce référentiel est en révision ou en traitement : ses compétences ne peuvent pas être modifiées pour le moment. Réessayez lorsqu'il sera de nouveau en brouillon ou publié.",
         "invalidChannel": "Votre organisation est introuvable. Vérifiez l'organisation de votre compte et réessayez.",
-        "duplicateFramework": "Un référentiel avec ce code existe déjà. Choisissez un autre code.",
+        "duplicateFramework": "Ce code est déjà utilisé, peut-être par un référentiel retiré. Choisissez un autre code.",
         "notFound": "Référentiel introuvable. Vérifiez l'identifiant du référentiel.",
         "withDetail": "Une erreur s'est produite : {{detail}}",
         "generic": "Une erreur s'est produite. Veuillez réessayer."

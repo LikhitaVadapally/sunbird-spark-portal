@@ -26,6 +26,12 @@ describe('CompetencyFrameworkService', () => {
     });
   });
 
+  it('decodes the HTML entities Knowlg saves in names', async () => {
+    mockClient.get.mockResolvedValueOnce({ data: { framework: { identifier: 'fw1', categories: [{ code: 'area', terms: [{ code: 'ce', name: 'Communication &amp; Ethics' }] }] } } });
+    const res = await service.read('fw1');
+    expect(res.data.framework.categories?.[0]?.terms).toEqual([{ code: 'ce', name: 'Communication & Ethics' }]);
+  });
+
   it('reads and publishes by an encoded identifier', async () => {
     await service.read('fw 1');
     expect(mockClient.get).toHaveBeenCalledWith('/competency-framework/v3/read/fw%201');

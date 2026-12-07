@@ -9,6 +9,7 @@ import {
   type TermValidationResult,
 } from '@/services/CompetencyFrameworkService';
 import type { HttpError } from '@/lib/http-client';
+import { decodeEntities } from '@/utils/htmlEntities';
 
 /** Error thrown by the http client; `errCode`/`result` come from the Sunbird response envelope. */
 export type FrameworkApiError = HttpError;
@@ -45,7 +46,7 @@ export function useCompetencyFrameworkOptions(channel: string): FrameworkOptions
   });
   const options = (query.data ?? [])
     .filter((f) => Boolean(f.identifier) && !retiredFrameworkIds.has(f.identifier))
-    .map((f) => ({ id: f.identifier, name: f.name, status: f.status }));
+    .map((f) => ({ id: f.identifier, name: f.name && decodeEntities(f.name), status: f.status }));
   // Until the channel is known the query is idle, which still counts as loading for the pickers.
   return { options, isLoading: !channel || query.isLoading, isError: query.isError };
 }

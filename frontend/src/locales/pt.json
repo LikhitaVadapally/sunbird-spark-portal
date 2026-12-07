@@ -1401,7 +1401,7 @@
       "errors": {
         "editBlocked": "Este referencial está em revisão ou em processamento, por isso as habilidades não podem ser alteradas agora. Tente novamente quando voltar a rascunho ou publicado.",
         "invalidChannel": "Não foi possível encontrar a sua organização. Verifique a organização da sua conta e tente novamente.",
-        "duplicateFramework": "Já existe um referencial com este código. Escolha outro código.",
+        "duplicateFramework": "Este código já está em uso, talvez por um referencial retirado. Escolha outro código.",
         "notFound": "Referencial não encontrado. Verifique o ID do referencial.",
         "withDetail": "Algo correu mal: {{detail}}",
         "generic": "Algo correu mal. Tente novamente."

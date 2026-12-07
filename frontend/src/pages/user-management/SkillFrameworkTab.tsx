@@ -15,7 +15,7 @@ import { frameworkStatusLabel } from './skill-framework/frameworkStatus';
 import { frameworkLevelsOf } from './skill-framework/frameworkLevels';
 import { describeFrameworkError } from './skill-framework/frameworkErrors';
 import { StepTrain, type TrainStep } from './skill-framework/StepTrain';
-import { FrameworkHelp, type HelpSection } from './skill-framework/FrameworkHelp';
+import { FrameworkHelp } from './skill-framework/FrameworkHelp';
 import { NO_PROGRESS, WORKFLOW_STEPS, workflowStepStates, type WorkflowProgress, type WorkflowStep } from './skill-framework/workflowSteps';
 
 interface SkillFrameworkTabProps {
@@ -38,7 +38,7 @@ export function SkillFrameworkTab({ channel, orgName }: SkillFrameworkTabProps) 
   const [selected, setSelected] = useState<{ framework: CompetencyFrameworkDetails; isNew: boolean } | null>(null);
   const [confirmRetire, setConfirmRetire] = useState(false);
   const [progress, setProgress] = useState<WorkflowProgress>(NO_PROGRESS);
-  const [help, setHelp] = useState<{ open: boolean; section?: HelpSection }>({ open: false });
+  const [helpOpen, setHelpOpen] = useState(false);
   // Sticks once a draft is saved, so "Make more changes" offers the export even for a framework that started empty.
   const [savedOnce, setSavedOnce] = useState(false);
   const retire = useRetireCompetencyFramework();
@@ -75,14 +75,14 @@ export function SkillFrameworkTab({ channel, orgName }: SkillFrameworkTabProps) 
         <button
           type="button"
           className="text-sm underline text-sunbird-theme-accent"
-          onClick={() => setHelp({ open: true, section: 'concepts' })}
+          onClick={() => setHelpOpen(true)}
           data-testid="skill-framework-help-open"
         >
           {t('userManagement.skillFramework.help.open')}
         </button>
       </div>
       <StepTrain steps={trainSteps} testId="skill-framework-train" />
-      <FrameworkHelp open={help.open} section={help.section} levels={levels} onOpenChange={(open) => setHelp({ open })} />
+      <FrameworkHelp open={helpOpen} levels={levels} onOpenChange={setHelpOpen} />
     </>
   );
 
@@ -171,7 +171,7 @@ export function SkillFrameworkTab({ channel, orgName }: SkillFrameworkTabProps) 
         levelNames={levelNames}
         editBlocked={FRAMEWORK_EDIT_BLOCKED_STATUSES.includes(status)}
         onProgress={onProgress}
-        onOpenColumnHelp={() => setHelp({ open: true, section: 'columns' })}
+        onOpenColumnHelp={() => setHelpOpen(true)}
       />
     </div>
   );

@@ -16,7 +16,10 @@ export function describeFrameworkError(error: unknown, t: Translate): string {
       return t('userManagement.skillFramework.errors.editBlocked');
     case 'ERR_INVALID_CHANNEL_ID':
       return t('userManagement.skillFramework.errors.invalidChannel');
+    // CONSTRAINT_VALIDATION_FAILED is the graph's unique-ID check: a retired framework keeps its ID,
+    // so its code can't be reused either.
     case 'ERR_DUPLICATE_CODE':
+    case 'CONSTRAINT_VALIDATION_FAILED':
       return t('userManagement.skillFramework.errors.duplicateFramework');
   }
   if (err?.status === 404) return t('userManagement.skillFramework.errors.notFound');

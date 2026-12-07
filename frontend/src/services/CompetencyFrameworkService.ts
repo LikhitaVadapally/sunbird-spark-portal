@@ -1,4 +1,5 @@
 import { getClient, ApiResponse } from '../lib/http-client';
+import { decodeTextFields } from '../utils/htmlEntities';
 
 /**
  * Admin client for authoring a competency (skill) framework through the Knowlg taxonomy
@@ -184,8 +185,10 @@ export class CompetencyFrameworkService {
     });
   }
 
-  public read(frameworkId: string): Promise<ApiResponse<{ framework: CompetencyFrameworkDetails }>> {
-    return getClient().get(`${COMPETENCY_FRAMEWORK}/read/${encodeURIComponent(frameworkId)}`);
+  /** Names come back HTML-escaped by Knowlg's sanitizer; decoded here so every reader shows "A & B". */
+  public async read(frameworkId: string): Promise<ApiResponse<{ framework: CompetencyFrameworkDetails }>> {
+    const res = await getClient().get<{ framework: CompetencyFrameworkDetails }>(`${COMPETENCY_FRAMEWORK}/read/${encodeURIComponent(frameworkId)}`);
+    return res?.data?.framework ? { ...res, data: { ...res.data, framework: decodeTextFields(res.data.framework) } } : res;
   }
 
   public publish(frameworkId: string): Promise<ApiResponse<{ identifier?: string; status?: string; version?: number }>> {

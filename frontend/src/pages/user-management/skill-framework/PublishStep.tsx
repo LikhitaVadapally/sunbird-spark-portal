@@ -1,3 +1,4 @@
+import { FiCheckCircle } from 'react-icons/fi';
 import { useAppI18n } from '@/hooks/useAppI18n';
 import { Button } from '@/components/common/Button';
 import { describeFrameworkError } from './frameworkErrors';
@@ -21,16 +22,18 @@ export function PublishStep({ isPending, isSuccess, error, saved, onPublish, onM
   const { t } = useAppI18n();
 
   if (isSuccess) {
+    // A status line, not a card: a tick, what went live, and the way on, on one row.
     return (
-      <section className="flex flex-col items-start gap-3 rounded-lg border border-sunbird-success-green p-4" data-testid="skill-framework-published">
-        <p className="text-sm text-sunbird-success-green" role="status">
+      <section className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="skill-framework-published">
+        <p className="flex items-center gap-2 text-sm font-medium text-sunbird-charcoal" role="status">
+          <FiCheckCircle className="h-5 w-5 shrink-0 text-sunbird-success-green" aria-hidden />
           {t('userManagement.skillFramework.publishedSummary', {
             created: saved.created ?? 0,
             updated: saved.updated ?? 0,
             retired: saved.retired ?? 0,
           })}
         </p>
-        <Button variant="outline" onClick={onMakeMoreChanges} data-testid="skill-framework-more-changes">
+        <Button variant="outline" size="sm" onClick={onMakeMoreChanges} data-testid="skill-framework-more-changes">
           {t('userManagement.skillFramework.makeMoreChanges')}
         </Button>
       </section>

@@ -5,15 +5,11 @@ import { DialogOverlay, DialogPortal } from '@/components/common/Dialog';
 import { cn } from '@/lib/utils';
 import { TERM_SHEET_HEADERS, type FrameworkLevel } from '@/services/CompetencyFrameworkService';
 
-export type HelpSection = 'concepts' | 'columns';
-
 interface FrameworkHelpProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The framework's levels, top to bottom, so every example uses the admin's own level codes. */
   levels: readonly FrameworkLevel[];
-  /** Section to scroll to on open. */
-  section?: HelpSection;
 }
 
 /** One example row per level, each linked to the one above it by name, in the sheet's column order. */
@@ -31,12 +27,13 @@ const cell = 'border border-sunbird-gray-e5 px-2 py-1.5 text-start align-top';
 /**
  * "How does this work?" side drawer for the Skill Framework tab: what a framework, a level and a
  * skill are, then the CSV column by column with an example built from the framework's own levels.
- * A drawer, not a page, so the admin can read it next to the step they're on.
+ * A drawer, not a page, so the admin can read it next to the step they're on. It always opens at
+ * the top: jumping to the columns part landed mid-page and hid the levels that explain them.
  *
  * Built on the Radix primitives rather than the shared DialogContent: that one is a centred modal
  * whose zoom/slide-from-centre animation made the drawer jump in from the middle of the screen.
  */
-export function FrameworkHelp({ open, onOpenChange, levels, section }: FrameworkHelpProps) {
+export function FrameworkHelp({ open, onOpenChange, levels }: FrameworkHelpProps) {
   const { t, isRTL } = useAppI18n();
   const codes = levels.map((l) => l.code).join(', ');
   const rows = exampleRows(levels);
@@ -61,12 +58,6 @@ export function FrameworkHelp({ open, onOpenChange, levels, section }: Framework
               ? 'left-0 border-e data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left'
               : 'right-0 border-s data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right'
           )}
-          onOpenAutoFocus={(e) => {
-            if (!section) return;
-            e.preventDefault();
-            // After the portal mounts, so the target exists.
-            requestAnimationFrame(() => document.getElementById(`sf-help-${section}`)?.scrollIntoView({ block: 'start' }));
-          }}
           data-testid="skill-framework-help"
         >
           <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
@@ -84,7 +75,7 @@ export function FrameworkHelp({ open, onOpenChange, levels, section }: Framework
           <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
             <DialogPrimitive.Description className={body}>{t(k('framework'))}</DialogPrimitive.Description>
 
-            <section id="sf-help-concepts" className="flex flex-col gap-3 scroll-mt-4">
+            <section className="flex flex-col gap-3">
               <h3 className={h3}>{t(k('levelsTitle'))}</h3>
               <p className={body}>{t(k('levelsBody'))}</p>
               <ol className="flex flex-col gap-1.5 rounded-lg bg-sunbird-gray-f3 p-3" data-testid="skill-framework-help-levels">
@@ -103,7 +94,7 @@ export function FrameworkHelp({ open, onOpenChange, levels, section }: Framework
               <p className={body}>{t(k('skillBody'))}</p>
             </section>
 
-            <section id="sf-help-columns" className="flex flex-col gap-3 scroll-mt-4">
+            <section className="flex flex-col gap-3">
               <h3 className={h3}>{t(k('columnsTitle'))}</h3>
               <dl className="flex flex-col gap-3" data-testid="skill-framework-help-columns">
                 {TERM_SHEET_HEADERS.map((header) => (
