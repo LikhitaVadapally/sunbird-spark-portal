@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
+import { useSkillCatchUp } from './useSkillCatchUp';
 import { useSkillFrameworks, useSkillLabels, useSkillProfile } from './useSkillProfile';
-import { derivePathSkillCodes, getFinishedCourseIds } from '@/services/learningPath/skillAggregation';
+import { courseSkillCodes, derivePathSkillCodes, getFinishedCourseIds } from '@/services/learningPath/skillAggregation';
 import {
   computePathSkills,
   computeRoleReadiness,
@@ -41,7 +42,7 @@ export function usePathSkills(
   summaryByCollectionId: Map<string, ViewerSummaryRecord>,
   pathSummary?: ViewerSummaryRecord
 ): UsePathSkillsResult {
-  const { skills, frameworkIds, isLoading: profileLoading } = useSkillProfile();
+  const { skills, frameworkIds, isLoading: profileLoading, refetch } = useSkillProfile({ fresh: true });
   const ids = useMemo(
     () => [...(model.competencyFramework ? [model.competencyFramework] : []), ...frameworkIds],
     [model.competencyFramework, frameworkIds]
@@ -53,6 +54,19 @@ export function usePathSkills(
     () => getFinishedCourseIds(model, pathSummary, summaryByCollectionId),
     [model, pathSummary, summaryByCollectionId]
   );
+
+  // The server awards a course's skills a little after it completes. While a finished course's skill
+  // is missing from the profile, keep re-reading it for a short while so the page catches up by itself.
+  const waitingFor = useMemo(() => {
+    const codes = new Set<string>();
+    model.levels.forEach((level) =>
+      level.courses.forEach((course) => {
+        if (finishedCourseIds.has(course.identifier)) courseSkillCodes(course, level).forEach((c) => codes.add(c));
+      })
+    );
+    return [...codes].filter((code) => !heldCodes.has(code));
+  }, [model, finishedCourseIds, heldCodes]);
+  useSkillCatchUp(waitingFor, refetch);
 
   const summary = useMemo(() => {
     const result = computePathSkills(model, heldCodes, finishedCourseIds);

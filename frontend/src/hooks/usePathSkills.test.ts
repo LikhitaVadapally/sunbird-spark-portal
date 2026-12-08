@@ -4,7 +4,7 @@ import { usePathSkills } from './usePathSkills';
 import type { LearningPathModel, LPCourseNode } from '@/types/learningPathTypes';
 
 vi.mock('./useSkillProfile', () => ({
-  useSkillProfile: () => ({ skills: [{ skillId: 'pp', frameworkId: 'fw' }], frameworkIds: ['fw'], isLoading: false }),
+  useSkillProfile: () => ({ skills: [{ skillId: 'pp', frameworkId: 'fw' }], frameworkIds: ['fw'], isLoading: false, refetch: () => undefined }),
   useSkillLabels: () => ({ labelOf: (code: string) => ({ name: code, resolved: true }), isLoading: false }),
   // Role `analyst` needs `sql`, which only a course teaches (the root is tagged `pp` alone).
   useSkillFrameworks: () => ({

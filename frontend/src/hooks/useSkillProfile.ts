@@ -75,12 +75,14 @@ const NO_SKILLS: HeldSkill[] = [];
  * indistinguishable otherwise, and the v2 routes are not mirrored into the deployed
  * monolith yet, so 404s are the expected failure until they are.
  */
-export function useSkillProfile() {
+export function useSkillProfile(options?: { fresh?: boolean }) {
   const userId = useUserId();
   const query = useQuery({
     queryKey: ['skillProfile', userId],
     queryFn: async () => normaliseProfile((await skillService.profileRead({ evidence: true })).data),
     enabled: Boolean(userId),
+    // `fresh`: re-read on every mount - skills arrive after a course completes, so a cached copy goes stale.
+    ...(options?.fresh ? { refetchOnMount: 'always' as const } : {}),
   });
 
   // A stable empty array: a fresh `[]` per render would re-run every memo keyed on it.
