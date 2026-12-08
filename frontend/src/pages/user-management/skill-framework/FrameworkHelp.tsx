@@ -122,7 +122,7 @@ export function FrameworkHelp({ open, onOpenChange, levels }: FrameworkHelpProps
               <h3 className={h3}>{t(k('tipsTitle'))}</h3>
               <ul className={cn(body, 'list-disc ps-5 flex flex-col gap-1.5')}>
                 <li>{t(k('tipStartFromExport'))}</li>
-                <li>{t(k('tipKeepCodes'))}</li>
+                <li>{t(k('tipRename'))}</li>
                 <li>{t(k('tipDryRun'))}</li>
               </ul>
             </section>

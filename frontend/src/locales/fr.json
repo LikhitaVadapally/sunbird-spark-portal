@@ -1354,7 +1354,7 @@
         "publish": "Publier"
       },
       "templateHint": "Il contient les colonnes attendues : Category, Name, Associated Terms et Description. Ajoutez une ligne par élément ; sa Category est l'une de : {{categories}}.",
-      "downloadHint": "Chaque ligne est un élément ; sa colonne Category prend l'une de ces valeurs : {{categories}}. Reliez chaque élément à son parent dans Associated Terms (niveau:Nom). Laissez la colonne Code telle quelle : c'est elle qui permet de reconnaître les compétences existantes. Partez de l'export actuel pour ne rien oublier par erreur.",
+      "downloadHint": "Chaque ligne est un élément ; sa colonne Category prend l'une de ces valeurs : {{categories}}. Reliez chaque élément à son parent dans Associated Terms (niveau:Nom). Pour ajouter un élément, ajoutez une ligne ; pour en retirer un, supprimez sa ligne. Partez de l'export actuel pour ne rien oublier par erreur.",
       "downloadCurrent": "Télécharger les compétences actuelles",
       "downloadTemplate": "Télécharger le modèle vierge",
       "preparing": "Préparation…",
@@ -1386,8 +1386,10 @@
       "confirm": {
         "title": "Confirmer les modifications",
         "changes": "L'enregistrement de {{file}} en brouillon ajoutera {{create}}, mettra à jour {{update}} et retirera {{retire}} compétences.",
-        "retireWarning": "{{count}} compétences sont absentes de votre fichier et seront retirées. C'est irréversible, et leurs codes ne pourront pas être réutilisés.",
+        "retireWarning": "{{count}} compétences sont absentes de votre fichier et seront retirées. C'est irréversible.",
+        "retireWarning_one": "{{count}} compétence est absente de votre fichier et sera retirée. C'est irréversible.",
         "acknowledgeRetire": "Je comprends que {{count}} compétences seront définitivement retirées.",
+        "acknowledgeRetire_one": "Je comprends que {{count}} compétence sera définitivement retirée.",
         "commit": "Enregistrer le brouillon",
         "committing": "Enregistrement du brouillon…",
         "nothing": "Ce fichier correspond exactement au référentiel : il n'y a rien à enregistrer."
@@ -1470,9 +1472,10 @@
         "tipStartFromExport": "Vous modifiez un référentiel existant ? Partez de « Télécharger les compétences actuelles » : tout ce qui manque dans votre fichier est retiré.",
         "tipDryRun": "La validation est un essai : rien n'est enregistré avant « Enregistrer le brouillon », et les apprenants ne voient rien avant la publication.",
         "columnGuideLink": "Que mettre dans chaque colonne ?",
-        "tipKeepCodes": "Une feuille téléchargée contient aussi une colonne Code. Laissez-la telle quelle : c'est elle qui permet de reconnaître les compétences existantes. Les nouvelles lignes n'ont pas besoin de code."
+        "tipRename": "Renommer un élément dans la feuille l'ajoute sous le nouveau nom et retire l'ancien : ce qui était lié à l'ancien élément n'est pas reporté. L'aperçu signale les lignes qui ressemblent à un renommage."
       },
       "unchangedNote": "{{count}} lignes correspondent déjà au référentiel et ne changeront pas.",
+      "unchangedNote_one": "{{count}} ligne correspond déjà au référentiel et ne changera pas.",
       "publishedSummary": "Référentiel publié : {{created}} ajoutées, {{updated}} mises à jour, {{retired}} retirées.",
       "makeMoreChanges": "Apporter d'autres modifications"
     }

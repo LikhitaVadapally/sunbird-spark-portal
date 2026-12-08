@@ -1354,7 +1354,7 @@
         "publish": "Publicar"
       },
       "templateHint": "Tem as colunas esperadas: Category, Name, Associated Terms e Description. Adicione uma linha por item; a sua Category é uma de: {{categories}}.",
-      "downloadHint": "Cada linha é um item, e a sua coluna Category é uma destas: {{categories}}. Ligue cada item ao seu pai em Associated Terms (nível:Nome). Deixe a coluna Code como está: é assim que as competências existentes são reconhecidas. Comece pela exportação atual para não deixar nada de fora por engano.",
+      "downloadHint": "Cada linha é um item, e a sua coluna Category é uma destas: {{categories}}. Ligue cada item ao seu pai em Associated Terms (nível:Nome). Para adicionar um item, acrescente uma linha; para o remover, apague a sua linha. Comece pela exportação atual para não deixar nada de fora por engano.",
       "downloadCurrent": "Transferir as habilidades atuais",
       "downloadTemplate": "Transferir o modelo em branco",
       "preparing": "A preparar…",
@@ -1386,8 +1386,10 @@
       "confirm": {
         "title": "Confirmar alterações",
         "changes": "Guardar {{file}} como rascunho vai adicionar {{create}}, atualizar {{update}} e retirar {{retire}} habilidades.",
-        "retireWarning": "{{count}} habilidades não estão no seu ficheiro e serão retiradas. Isto não pode ser desfeito e os códigos não podem ser reutilizados.",
+        "retireWarning": "{{count}} habilidades não estão no seu ficheiro e serão retiradas. Isto não pode ser desfeito.",
+        "retireWarning_one": "1 habilidade não está no seu ficheiro e será retirada. Isto não pode ser desfeito.",
         "acknowledgeRetire": "Compreendo que {{count}} habilidades serão retiradas permanentemente.",
+        "acknowledgeRetire_one": "Compreendo que 1 habilidade será retirada permanentemente.",
         "commit": "Guardar rascunho",
         "committing": "A guardar rascunho…",
         "nothing": "Este ficheiro corresponde exatamente ao referencial, por isso não há nada para guardar."
@@ -1470,9 +1472,10 @@
         "tipStartFromExport": "Está a editar um referencial existente? Comece por \"Transferir as habilidades atuais\": o que faltar no seu ficheiro é retirado.",
         "tipDryRun": "Validar é um ensaio: nada é guardado até \"Guardar rascunho\", e os formandos não veem nada até publicar.",
         "columnGuideLink": "O que vai em cada coluna?",
-        "tipKeepCodes": "Uma folha descarregada também tem uma coluna Code. Deixe-a como está: é assim que as competências existentes são reconhecidas. As linhas novas não precisam de código."
+        "tipRename": "Mudar o nome de um item na folha adiciona-o com o novo nome e retira o antigo, por isso o que estava ligado ao item antigo não passa para o novo. A pré-visualização assinala as linhas que parecem uma mudança de nome."
       },
       "unchangedNote": "{{count}} linhas já correspondem ao referencial e não vão mudar.",
+      "unchangedNote_one": "1 linha já corresponde ao referencial e não vai mudar.",
       "publishedSummary": "Referencial publicado: {{created}} adicionadas, {{updated}} atualizadas, {{retired}} retiradas.",
       "makeMoreChanges": "Fazer mais alterações"
     }
