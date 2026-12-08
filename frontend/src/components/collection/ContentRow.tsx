@@ -2,6 +2,7 @@ import type { SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HiOutlineExclamationCircle } from "react-icons/hi";
 import { CiCircleCheck } from "react-icons/ci";
+import { FiLock } from "react-icons/fi";
 import { VideoIcon, DocumentIcon } from "./CollectionIcons";
 import { useToast } from "@/hooks/useToast";
 import type { HierarchyContentNode } from "@/types/collectionTypes";
@@ -65,7 +66,7 @@ export default function ContentRow({
     !isDisabledByAttempts;
 
   const baseClass = contentBlocked
-    ? "flex items-center gap-3 rounded-xs px-4 py-3 w-full h-[4.375rem] border border-transparent bg-white shadow-sunbird-sm opacity-60 pointer-events-none cursor-not-allowed select-none"
+    ? "flex items-center gap-3 rounded-xs px-4 py-3 w-full h-[4.375rem] border border-transparent bg-white shadow-sunbird-sm pointer-events-none cursor-not-allowed select-none"
     : isDisabledByAttempts
       ? "flex items-center gap-3 rounded-xs px-4 py-3 w-full h-[4.375rem] border border-transparent bg-white shadow-sunbird-sm cursor-not-allowed select-none"
       : `flex items-center gap-3 rounded-xs px-4 py-3 w-full h-[4.375rem] ${isActive
@@ -119,6 +120,18 @@ export default function ContentRow({
               {t("courseDetails.scoreLabel", { score: attemptInfo.bestScore.totalScore, max: attemptInfo.bestScore.totalMaxScore })}
             </span>
           )}
+        </span>
+      )}
+      {/* Not joined yet: a lock says why the lesson won't open, instead of greying it out */}
+      {contentBlocked && (
+        <span
+          className="flex-shrink-0 text-muted-foreground"
+          data-testid="content-row-lock"
+          role="img"
+          aria-label={t("courseDetails.mustJoinToAccessContent")}
+          title={t("courseDetails.mustJoinToAccessContent")}
+        >
+          <FiLock className="w-4 h-4" aria-hidden="true" />
         </span>
       )}
     </>
