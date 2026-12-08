@@ -43,6 +43,7 @@ export function LearningPathRailContainer({ courseContextId }: LearningPathRailC
       outcomeUnlocked={lp.outcomeState.unlocked}
       isEnrolled={lp.enrollment.isEnrolled}
       certificateUnlocked={lp.certificateUnlocked}
+      hasCertificate={lp.enrollment.hasCertTemplate}
       outcomeDone={lp.outcomeState.done}
       summaryByCollectionId={lp.summaryByCollectionId}
       pathSummary={lp.pathSummary}

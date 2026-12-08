@@ -6,12 +6,20 @@ interface CertificateLockCardProps {
   levelCount: number;
   doneLevels: number;
   unlocked: boolean;
+  /** Whether the batch has a certificate template; undefined while it's still being read. */
+  hasCertificate?: boolean;
   onDownload?: () => void;
 }
 
-/** Dashed-border certificate card — locked until the outcome assessment closes the path. */
-export function CertificateLockCard({ levelCount, doneLevels, unlocked, onDownload }: CertificateLockCardProps) {
+/**
+ * Dashed-border certificate card — locked until the outcome assessment closes the path.
+ * Shown only when the path's batch has a certificate template; hidden while that is still being read and when there is none.
+ */
+export function CertificateLockCard({ levelCount, doneLevels, unlocked, hasCertificate, onDownload }: CertificateLockCardProps) {
   const { t } = useAppI18n();
+
+  // Unknown yet, or the batch issues no certificate: no card at all.
+  if (!hasCertificate) return null;
 
   return (
     <div className="rounded-xl border border-dashed border-sunbird-gray-b2 bg-surface p-5" data-testid="certificate-lock-card">

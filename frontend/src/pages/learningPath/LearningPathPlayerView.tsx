@@ -209,6 +209,7 @@ export function LearningPathPlayerView({
         priorDone={priorState.done}
         outcomeUnlocked={outcomeState.unlocked}
         certificateUnlocked={certificateUnlocked}
+        hasCertificate={enrollment.hasCertTemplate}
         outcomeDone={outcomeState.done}
         summaryByCollectionId={summaryByCollectionId}
         pathSummary={pathSummary}

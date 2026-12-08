@@ -109,6 +109,7 @@ export function LearningPathOverview({
               levelCount={model.levels.length}
               doneLevels={progress.doneLevels}
               unlocked={certificateUnlocked}
+              hasCertificate={enrollment.hasCertTemplate}
             />
           ) : (
             <EnrolCard

@@ -94,6 +94,36 @@ describe('useLearningPathEnrollment', () => {
     expect(result.current.effectiveContextId).toBe('batch_1');
   });
 
+  it('hasCertTemplate is undefined until the enrolled batch has been read', () => {
+    mockUseBatchRead.mockReturnValue({ data: undefined, isSuccess: false });
+    const { result } = renderHook(() => useLearningPathEnrollment('lp_1', undefined, summaryRecords, true));
+    expect(result.current.hasCertTemplate).toBeUndefined();
+  });
+
+  it('hasCertTemplate is true when the batch has a certificate template', () => {
+    mockUseBatchRead.mockReturnValue({
+      data: { data: { response: { cert_templates: { tpl_1: { previewUrl: 'https://x/cert.svg' } } } } },
+      isSuccess: true,
+    });
+    const { result } = renderHook(() => useLearningPathEnrollment('lp_1', undefined, summaryRecords, true));
+    expect(result.current.hasCertTemplate).toBe(true);
+  });
+
+  it('hasCertTemplate is true for a template without a preview URL', () => {
+    mockUseBatchRead.mockReturnValue({
+      data: { data: { response: { cert_templates: { tpl_1: {} } } } },
+      isSuccess: true,
+    });
+    const { result } = renderHook(() => useLearningPathEnrollment('lp_1', undefined, summaryRecords, true));
+    expect(result.current.hasCertTemplate).toBe(true);
+  });
+
+  it('hasCertTemplate is false when the batch has no certificate template (negative)', () => {
+    mockUseBatchRead.mockReturnValue({ data: { data: { response: {} } }, isSuccess: true });
+    const { result } = renderHook(() => useLearningPathEnrollment('lp_1', undefined, summaryRecords, true));
+    expect(result.current.hasCertTemplate).toBe(false);
+  });
+
   it('prefers the route contextId param over the summary record', () => {
     const { result } = renderHook(() => useLearningPathEnrollment('lp_1', 'route_batch', summaryRecords, true));
     expect(result.current.effectiveContextId).toBe('route_batch');

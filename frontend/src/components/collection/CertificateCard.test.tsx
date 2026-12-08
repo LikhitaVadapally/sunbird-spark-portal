@@ -10,15 +10,13 @@ vi.mock('@/hooks/useAppI18n', () => ({
 
 describe('CertificateCard', () => {
   it('renders certificate card with test id', () => {
-    render(<CertificateCard hasCertificate={false} />);
+    render(<CertificateCard hasCertificate={true} />);
     expect(screen.getByTestId('certificate-card')).toBeInTheDocument();
   });
 
-  it('when hasCertificate is false, shows certificate not available message', () => {
-    render(<CertificateCard hasCertificate={false} />);
-    expect(screen.getByText('courseDetails.certificate')).toBeInTheDocument();
-    expect(screen.getByText('courseDetails.certificateNotAvailable')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'courseDetails.previewCertificate' })).not.toBeInTheDocument();
+  it('renders nothing when the batch issues no certificate (negative)', () => {
+    const { container } = render(<CertificateCard hasCertificate={false} />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('when hasCertificate is true, shows earn description and preview button', () => {

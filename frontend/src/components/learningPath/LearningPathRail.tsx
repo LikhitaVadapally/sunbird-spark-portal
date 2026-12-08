@@ -26,6 +26,8 @@ interface LearningPathRailProps {
   isEnrolled?: boolean;
   /** Levels AND the outcome assessment complete — see `isCertificateUnlocked`. */
   certificateUnlocked?: boolean;
+  /** Whether the batch has a certificate template; undefined while unknown. */
+  hasCertificate?: boolean;
   outcomeDone?: boolean;
   /** Needed to show each Level's own courses (with their live progress) while consuming - see `onOpenCourse`. */
   summaryByCollectionId: Map<string, ViewerSummaryRecord>;
@@ -59,6 +61,7 @@ export function LearningPathRail({
   priorDone,
   outcomeUnlocked,
   certificateUnlocked = false,
+  hasCertificate,
   outcomeDone = false,
   isEnrolled = true,
   summaryByCollectionId,
@@ -220,7 +223,7 @@ export function LearningPathRail({
         )}
       </div>
 
-      <CertificateLockCard levelCount={model.levels.length} doneLevels={progress.doneLevels} unlocked={certificateUnlocked} />
+      <CertificateLockCard levelCount={model.levels.length} doneLevels={progress.doneLevels} unlocked={certificateUnlocked} hasCertificate={hasCertificate} />
     </div>
   );
 }

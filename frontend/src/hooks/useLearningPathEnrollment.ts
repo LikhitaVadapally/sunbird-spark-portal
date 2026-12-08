@@ -58,7 +58,7 @@ export function useLearningPathEnrollment(
   const rawContent = batchListResponse?.data?.response?.content ?? [];
   const batches = useMemo(() => getEnrollableBatches(rawContent, new Date()), [rawContent]);
 
-  const { data: batchReadResponse } = useBatchRead(isEnrolled ? effectiveContextId : undefined, {
+  const { data: batchReadResponse, isSuccess: batchReadDone } = useBatchRead(isEnrolled ? effectiveContextId : undefined, {
     enabled: isEnrolled && !!effectiveContextId,
   });
   const batchEndDate = batchReadResponse?.data?.response?.endDate;
@@ -77,6 +77,9 @@ export function useLearningPathEnrollment(
     () => getFirstCertPreviewUrl(batchReadResponse?.data?.response?.cert_templates),
     [batchReadResponse?.data?.response?.cert_templates]
   );
+  // Whether the batch has a certificate template: undefined until the batch is read.
+  const certTemplates = batchReadResponse?.data?.response?.cert_templates;
+  const hasCertTemplate = batchReadDone ? Object.keys(certTemplates ?? {}).length > 0 : undefined;
 
   const { mutateAsync: enrol, isPending: enrolLoading, error: enrolErrorMutation, reset: resetEnrol } = useEnrol();
   const { mutateAsync: unenrol } = useUnenrol();
@@ -125,6 +128,7 @@ export function useLearningPathEnrollment(
     isBatchUpcoming,
     batchEndDate,
     certificates,
+    hasCertTemplate,
     enrolLoading,
     enrolError: enrolErrorMutation?.message ?? '',
     handleEnrol,
