@@ -27,7 +27,7 @@ describe('CompetencyFrameworkService', () => {
   });
 
   it('decodes the HTML entities Knowlg saves in names', async () => {
-    mockClient.get.mockResolvedValueOnce({ data: { framework: { identifier: 'fw1', categories: [{ code: 'area', terms: [{ code: 'ce', name: 'Communication &amp; Ethics' }] }] } } });
+    vi.mocked(mockClient.get).mockResolvedValueOnce({ data: { framework: { identifier: 'fw1', categories: [{ code: 'area', terms: [{ code: 'ce', name: 'Communication &amp; Ethics' }] }] } }, status: 200, headers: {} });
     const res = await service.read('fw1');
     expect(res.data.framework.categories?.[0]?.terms).toEqual([{ code: 'ce', name: 'Communication & Ethics' }]);
   });
