@@ -49,6 +49,7 @@ let recommendation: Recommendation | undefined;
 const mutate = vi.fn();
 const refetch = vi.fn();
 const recommendFor = vi.fn();
+vi.mock('./RoleHistoryDialog', () => ({ RoleHistoryDialog: () => <button data-testid="role-history-open" /> }));
 vi.mock('@/hooks/useRoleReadiness', () => ({
   useSkillGap: () => ({ ...gapState, refetch }),
   useSkillRecommend: (_fw: string | undefined, role: string | undefined) => {
@@ -88,6 +89,9 @@ describe('RoleReadinessSection', () => {
     expect(within(screen.getByTestId('role-card-officer')).getByText('Skill c')).toBeInTheDocument();
     // The assigned role is an admin's: it has no remove control.
     expect(screen.queryByTestId('remove-role-icu-nurse')).not.toBeInTheDocument();
+    // Role history sits at the foot of the Current role card, not in the section header.
+    expect(within(assigned).getByTestId('role-history-open')).toBeInTheDocument();
+    expect(screen.getAllByTestId('role-history-open')).toHaveLength(1);
   });
 
   it('adds a target from the live roles not already held', () => {
@@ -113,6 +117,8 @@ describe('RoleReadinessSection', () => {
     gapState.gap = { frameworkId: 'fw', targets: [], resolved: true };
     renderSection();
     expect(screen.getByTestId('role-card-unassigned')).toHaveTextContent('skillProfile.currentRoleUnset');
+    // Past roles can exist without a current one, so the history stays reachable.
+    expect(within(screen.getByTestId('role-card-unassigned')).getByTestId('role-history-open')).toBeInTheDocument();
     expect(screen.getByTestId('role-readiness-no-targets')).toBeInTheDocument();
   });
 

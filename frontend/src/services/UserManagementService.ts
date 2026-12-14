@@ -52,6 +52,17 @@ export class UserManagementService {
     });
   }
 
+  /** Users by Sunbird id, for showing names in place of ids. Only the fields a label needs. */
+  async findUsersByIds(ids: string[]): Promise<ApiResponse<{ response?: { content?: unknown[] } }>> {
+    return getClient().post('/user/v3/search', {
+      request: {
+        filters: { id: ids },
+        fields: ['id', 'userId', 'firstName', 'lastName', 'userName', 'maskedEmail'],
+        limit: ids.length,
+      },
+    });
+  }
+
   async getRoles(): Promise<ApiResponse<any>> {
     return getClient().get('/data/v1/role/read');
   }

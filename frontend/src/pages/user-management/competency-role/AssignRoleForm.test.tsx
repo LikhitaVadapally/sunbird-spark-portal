@@ -16,6 +16,10 @@ vi.mock('@/hooks/useSkillProfile', () => ({
 vi.mock('@/services/UserManagementService', () => ({
   userManagementService: { findUsers: vi.fn() },
 }));
+// The history panel has its own tests; here only whether it appears, and for whom.
+vi.mock('./LearnerRoleHistory', () => ({
+  LearnerRoleHistory: ({ learnerId }: { learnerId: string }) => <div data-testid="learner-role-history">{learnerId}</div>,
+}));
 
 const ID = '00baafef-f85d-4476-80ac-baf63d2ca7d5';
 const searchReturns = (content: unknown[]) =>
@@ -140,5 +144,12 @@ describe('AssignRoleForm', () => {
     await waitFor(() => expect(screen.getByTestId('competency-role-found')).toBeInTheDocument());
     typeUser('asha_2');
     expect(screen.queryByTestId('competency-role-found')).not.toBeInTheDocument();
+  });
+
+  it("shows the learner's role history once the learner is known", () => {
+    renderTab();
+    expect(screen.queryByTestId('learner-role-history')).not.toBeInTheDocument();
+    typeUser(ID);
+    expect(screen.getByTestId('learner-role-history')).toHaveTextContent(ID);
   });
 });

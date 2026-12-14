@@ -17,6 +17,7 @@ import {
   readCompetencyFramework,
 } from '@/services/skill/competencyFrameworkRead';
 import { useUserId } from './useAuthInfo';
+import { USER_ROLE_HISTORY_KEY } from './useRoleHistory';
 import { toQuerySlices, type QuerySlice } from './querySlices';
 import type { CompetencyFrameworkMeta, HeldSkill } from '@/types/skillServiceTypes';
 
@@ -191,14 +192,15 @@ export function useSkillFrameworks(frameworkIds: string[]): {
 /**
  * Admin assignment of a learner's current role.
  *
- * An assignment from the organisation, not a learner preference. Invalidates nothing on the
- * admin's own caches - the learner's profile is not loaded here.
+ * An assignment from the organisation, not a learner preference. Refreshes only that learner's
+ * role history - the learner's profile is not loaded on the admin's side.
  */
 export function useAssignRole(): UseMutationResult<
   unknown,
   Error,
   { userId: string; frameworkId: string; role: string }
 > {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (v: { userId: string; frameworkId: string; role: string }) =>
       skillService.assignRole({
@@ -206,5 +208,7 @@ export function useAssignRole(): UseMutationResult<
         frameworkId: v.frameworkId,
         role: v.role,
       }),
+    // The history shown under the form gains a row.
+    onSuccess: (_data, v) => void queryClient.invalidateQueries({ queryKey: [USER_ROLE_HISTORY_KEY, v.userId] }),
   });
 }

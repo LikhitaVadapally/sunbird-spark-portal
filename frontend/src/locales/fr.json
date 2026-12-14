@@ -1317,6 +1317,11 @@
         "retireTitle": "Retirer {{name}} ?",
         "retireBody": "Les apprenants qui ont déjà ce rôle le conservent, mais il ne peut plus être attribué ni choisi comme cible. Vous pourrez le réactiver plus tard.",
         "skillsLoadFailed": "Impossible de charger les compétences de ce référentiel : les rôles ne peuvent pas être modifiés ni réactivés. Actualisez la page pour réessayer."
+      },
+      "history": {
+        "heading": "Historique des rôles",
+        "byLearner": "Apprenant",
+        "byAdmin": "Administrateur"
       }
     },
     "skillFramework": {
@@ -1876,6 +1881,30 @@
     "addTarget": "Ajouter un rôle cible",
     "saveError": "Impossible d'enregistrer ce rôle. Veuillez réessayer.",
     "loadError": "Impossible de charger votre niveau de préparation.",
-    "nextStepsChoose": "Afficher les prochaines étapes pour"
+    "nextStepsChoose": "Afficher les prochaines étapes pour",
+    "roleHistory": {
+      "view": "Voir l'historique des rôles",
+      "since": "Depuis le {{date}}",
+      "title": "Votre historique des rôles",
+      "subtitle": "Les rôles que vous avez occupés",
+      "noRole": "Aucun rôle ne vous a encore été attribué",
+      "current": "Actuel",
+      "present": "Aujourd'hui",
+      "heldBefore": "Avant le {{date}}",
+      "assignedBy": "Attribué par {{who}}",
+      "byOrganisation": "Votre organisation",
+      "byHrSystem": "Système RH",
+      "goalsTitle_one": "Changements d'objectifs ({{count}})",
+      "goalsTitle_other": "Changements d'objectifs ({{count}})",
+      "goalAdded": "{{role}} ajouté comme objectif",
+      "goalRemoved": "{{role}} retiré des objectifs",
+      "loadError": "Impossible de charger l'historique des rôles.",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "months_one": "{{count}} mois",
+      "months_other": "{{count}} mois",
+      "years_one": "{{count}} an",
+      "years_other": "{{count}} ans"
+    }
   }
 }

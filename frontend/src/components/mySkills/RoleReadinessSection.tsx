@@ -9,6 +9,7 @@ import { RolePicker } from '@/components/skillProfile/RolePicker';
 import { NextStepsList } from '@/components/skillProfile/NextStepsList';
 import { RoleReadinessCard } from './RoleReadinessCard';
 import { AddTargetRole } from './AddTargetRole';
+import { RoleHistoryDialog } from './RoleHistoryDialog';
 import type { SkillLabel } from '@/services/skill';
 
 /** One row holds this many cards on a wide screen; past that the row scrolls and "View all" appears. */
@@ -130,6 +131,7 @@ export function RoleReadinessSection({ labelOf, className = '' }: RoleReadinessS
           kind="assigned"
           {...(assigned ? { card: assigned } : {})}
           nameOf={nameOf}
+          footer={<RoleHistoryDialog />}
         />
         {targets.map((card) => (
           <RoleReadinessCard

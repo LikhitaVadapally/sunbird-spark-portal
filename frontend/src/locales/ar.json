@@ -1318,6 +1318,11 @@
         "retireTitle": "إيقاف {{name}}؟",
         "retireBody": "يحتفظ المتعلّمون الذين لديهم هذا الدور به، لكن لا يمكن تعيينه أو اختياره كدور مستهدف بعد الآن. يمكنك إعادة تفعيله لاحقًا.",
         "skillsLoadFailed": "تعذّر تحميل مهارات هذا الإطار، لذا لا يمكن تعديل الأدوار أو إعادة تفعيلها. حدّث الصفحة للمحاولة مرة أخرى."
+      },
+      "history": {
+        "heading": "سجل الأدوار",
+        "byLearner": "المتعلم",
+        "byAdmin": "المسؤول"
       }
     },
     "skillFramework": {
@@ -1877,6 +1882,46 @@
     "addTarget": "إضافة دور مستهدف",
     "saveError": "تعذّر حفظ هذا الدور. يُرجى المحاولة مرة أخرى.",
     "loadError": "تعذّر تحميل جاهزيتك للأدوار.",
-    "nextStepsChoose": "عرض الخطوات التالية لـ"
+    "nextStepsChoose": "عرض الخطوات التالية لـ",
+    "roleHistory": {
+      "view": "عرض سجل الأدوار",
+      "since": "منذ {{date}}",
+      "title": "سجل أدوارك",
+      "subtitle": "الأدوار التي شغلتها",
+      "noRole": "لم يتم تعيين أي دور لك بعد",
+      "current": "الحالي",
+      "present": "حتى الآن",
+      "heldBefore": "قبل {{date}}",
+      "assignedBy": "عيّنه {{who}}",
+      "byOrganisation": "مؤسستك",
+      "byHrSystem": "نظام الموارد البشرية",
+      "goalsTitle_zero": "تغييرات الأهداف ({{count}})",
+      "goalsTitle_one": "تغييرات الأهداف ({{count}})",
+      "goalsTitle_two": "تغييرات الأهداف ({{count}})",
+      "goalsTitle_few": "تغييرات الأهداف ({{count}})",
+      "goalsTitle_many": "تغييرات الأهداف ({{count}})",
+      "goalsTitle_other": "تغييرات الأهداف ({{count}})",
+      "goalAdded": "تمت إضافة {{role}} كهدف",
+      "goalRemoved": "تمت إزالة {{role}} من الأهداف",
+      "loadError": "تعذّر تحميل سجل الأدوار.",
+      "days_zero": "{{count}} يوم",
+      "days_one": "يوم واحد",
+      "days_two": "يومان",
+      "days_few": "{{count}} أيام",
+      "days_many": "{{count}} يومًا",
+      "days_other": "{{count}} يوم",
+      "months_zero": "{{count}} شهر",
+      "months_one": "شهر واحد",
+      "months_two": "شهران",
+      "months_few": "{{count}} أشهر",
+      "months_many": "{{count}} شهرًا",
+      "months_other": "{{count}} شهر",
+      "years_zero": "{{count}} سنة",
+      "years_one": "سنة واحدة",
+      "years_two": "سنتان",
+      "years_few": "{{count}} سنوات",
+      "years_many": "{{count}} سنة",
+      "years_other": "{{count}} سنة"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { FiBriefcase, FiTarget, FiX } from 'react-icons/fi';
 import { useAppI18n } from '@/hooks/useAppI18n';
 import type { RoleCard, RoleKind } from '@/services/skill/roleReadiness';
@@ -10,6 +11,8 @@ interface RoleReadinessCardProps {
   /** Targets only - the assigned role is an admin's to change. */
   onRemove?: () => void;
   isRemoving?: boolean;
+  /** Pinned to the card's bottom edge (the Current role card's history link). */
+  footer?: ReactNode;
 }
 
 interface SkillChipsProps {
@@ -47,7 +50,7 @@ function SkillChips({ label, codes, nameOf, tone, testId }: SkillChipsProps) {
  * Neither "no role assigned" nor "role cannot be measured" renders a percentage: either as 0% would
  * tell a qualified learner they are unqualified.
  */
-export function RoleReadinessCard({ kind, card, nameOf, onRemove, isRemoving }: RoleReadinessCardProps) {
+export function RoleReadinessCard({ kind, card, nameOf, onRemove, isRemoving, footer }: Readonly<RoleReadinessCardProps>) {
   const { t } = useAppI18n();
   const isAssigned = kind === 'assigned';
   const gap = card?.gap;
@@ -124,6 +127,11 @@ export function RoleReadinessCard({ kind, card, nameOf, onRemove, isRemoving }: 
             </>
           )}
         </>
+      )}
+      {footer && (
+        <div className="mt-auto pt-4">
+          <div className="border-t border-sunbird-gray-e5 pt-3">{footer}</div>
+        </div>
       )}
     </div>
   );
