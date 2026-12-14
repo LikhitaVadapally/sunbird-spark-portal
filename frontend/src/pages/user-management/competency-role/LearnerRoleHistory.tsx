@@ -22,7 +22,7 @@ export function LearnerRoleHistory({ learnerId }: Readonly<LearnerRoleHistoryPro
   const roleName = (role: string, frameworkId: string) => metas[frameworkId]?.roleNames[role] ?? role;
 
   const adminIds = useMemo(() => {
-    const ids = [...(timeline?.tenures ?? []), ...(timeline?.goals ?? [])]
+    const ids = (timeline?.tenures ?? [])
       .map((x) => (x.by.kind === 'admin' ? x.by.userId : ''))
       .filter(Boolean);
     return [...new Set(ids)];
@@ -31,8 +31,6 @@ export function LearnerRoleHistory({ learnerId }: Readonly<LearnerRoleHistoryPro
 
   const actorLabel = (by: RoleChangeActor) => {
     switch (by.kind) {
-      case 'learner':
-        return t('userManagement.competencyRole.history.byLearner');
       case 'admin':
         return names[by.userId] ?? t('userManagement.competencyRole.history.byAdmin');
       case 'hrSystem':
@@ -55,7 +53,7 @@ export function LearnerRoleHistory({ learnerId }: Readonly<LearnerRoleHistoryPro
         </div>
       )}
       {timeline && (
-        <RoleTimeline timeline={timeline} roleName={roleName} actorLabel={actorLabel} goalsOpen testId="learner-role-timeline" />
+        <RoleTimeline timeline={timeline} roleName={roleName} actorLabel={actorLabel} testId="learner-role-timeline" />
       )}
     </section>
   );

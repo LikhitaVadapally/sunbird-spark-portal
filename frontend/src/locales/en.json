@@ -1337,7 +1337,6 @@
       },
       "history": {
         "heading": "Role history",
-        "byLearner": "Learner",
         "byAdmin": "Admin"
       }
     },
@@ -1896,10 +1895,6 @@
       "assignedBy": "Assigned by {{who}}",
       "byOrganisation": "Your organisation",
       "byHrSystem": "HR system",
-      "goalsTitle_one": "Goal changes ({{count}})",
-      "goalsTitle_other": "Goal changes ({{count}})",
-      "goalAdded": "Added {{role}} as a goal",
-      "goalRemoved": "Removed {{role}} from goals",
       "loadError": "Couldn't load the role history.",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",

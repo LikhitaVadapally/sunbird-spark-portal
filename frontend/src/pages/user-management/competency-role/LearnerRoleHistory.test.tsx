@@ -21,7 +21,6 @@ const timeline: RoleTimeline = {
     { frameworkId: 'fw', role: 'fqe', from: T0 + 2000, heldBeforeHistory: false, by: { kind: 'admin', userId: 'known' } },
     { frameworkId: 'fw', role: 'qa', from: T0 + 1000, to: T0 + 2000, heldBeforeHistory: false, by: { kind: 'admin', userId: 'gone' } },
   ],
-  goals: [{ frameworkId: 'fw', role: 'react', change: 'added', on: T0, by: { kind: 'learner' } }],
 };
 const refetch = vi.fn();
 
@@ -55,11 +54,9 @@ describe('LearnerRoleHistory', () => {
     expect(past).toHaveTextContent('userManagement.competencyRole.history.byAdmin');
   });
 
-  it('shows goal changes open, credited to the learner', () => {
+  it('shows no target-role (goal) changes', () => {
     render(<LearnerRoleHistory learnerId="u1" />);
-    const goals = screen.getByTestId('learner-role-timeline-goals');
-    expect(goals).toHaveTextContent('React Developer');
-    expect(goals).toHaveTextContent('userManagement.competencyRole.history.byLearner');
+    expect(screen.queryByTestId('learner-role-timeline-goals-toggle')).not.toBeInTheDocument();
   });
 
   it('offers a retry when loading fails', () => {

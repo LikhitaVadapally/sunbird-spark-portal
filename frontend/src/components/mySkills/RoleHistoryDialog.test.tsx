@@ -21,7 +21,6 @@ const timeline: RoleTimeline = {
     { frameworkId: 'fw', role: 'fqe', from: T0 + 1000, heldBeforeHistory: false, by: { kind: 'admin', userId: 'a1' } },
     { frameworkId: 'fw', role: 'old', from: T0, to: T0 + 1000, heldBeforeHistory: false, by: { kind: 'hrSystem' } },
   ],
-  goals: [{ frameworkId: 'fw', role: 'react', change: 'added', on: T0, by: { kind: 'learner' } }],
 };
 const refetch = vi.fn();
 const historyReturns = (over: Partial<ReturnType<typeof useRoleHistory>> = {}) =>
@@ -81,7 +80,6 @@ describe('RoleHistoryDialog', () => {
     render(<RoleHistoryDialog />);
     fireEvent.click(screen.getByTestId('role-history-open'));
     expect(screen.queryByTestId('role-timeline-goals-toggle')).not.toBeInTheDocument();
-    expect(screen.getByTestId('role-history-dialog')).not.toHaveTextContent('React Developer');
   });
 
   it('offers a retry when loading fails', () => {

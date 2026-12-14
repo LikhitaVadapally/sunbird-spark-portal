@@ -1321,7 +1321,6 @@
       },
       "history": {
         "heading": "سجل الأدوار",
-        "byLearner": "المتعلم",
         "byAdmin": "المسؤول"
       }
     },
@@ -1895,14 +1894,6 @@
       "assignedBy": "عيّنه {{who}}",
       "byOrganisation": "مؤسستك",
       "byHrSystem": "نظام الموارد البشرية",
-      "goalsTitle_zero": "تغييرات الأهداف ({{count}})",
-      "goalsTitle_one": "تغييرات الأهداف ({{count}})",
-      "goalsTitle_two": "تغييرات الأهداف ({{count}})",
-      "goalsTitle_few": "تغييرات الأهداف ({{count}})",
-      "goalsTitle_many": "تغييرات الأهداف ({{count}})",
-      "goalsTitle_other": "تغييرات الأهداف ({{count}})",
-      "goalAdded": "تمت إضافة {{role}} كهدف",
-      "goalRemoved": "تمت إزالة {{role}} من الأهداف",
       "loadError": "تعذّر تحميل سجل الأدوار.",
       "days_zero": "{{count}} يوم",
       "days_one": "يوم واحد",

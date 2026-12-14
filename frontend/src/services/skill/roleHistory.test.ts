@@ -39,15 +39,6 @@ describe('buildRoleTimeline', () => {
     expect(tenure?.from).toBe(at('2026-12-09T09:59:31.773+00:00'));
   });
 
-  it('reads goal changes as added/removed, newest first', () => {
-    const { goals } = buildRoleTimeline(SAMPLE);
-    expect(goals.map((g) => [g.role, g.change])).toEqual([
-      ['frontend-developer', 'added'],
-      ['react-developer', 'added'],
-    ]);
-    expect(goals[0]?.by).toEqual({ kind: 'learner' });
-  });
-
   it('starts a new tenure when the assigned role changes and closes the previous one', () => {
     const { tenures } = buildRoleTimeline([
       row('2026-12-01T00:00:00Z', 'senior-qa', []),
@@ -70,23 +61,20 @@ describe('buildRoleTimeline', () => {
   });
 
   it('keeps the current role when a goal changes in another framework', () => {
-    const { tenures, goals, frameworkIds } = buildRoleTimeline([
+    const { tenures, frameworkIds } = buildRoleTimeline([
       row('2026-11-01T00:00:00Z', null, ['architect'], 'SELF', LEARNER, 'fw_b'),
       row('2026-10-01T00:00:00Z', 'qa', ['lead'], 'HRMS', ADMIN, 'fw_a'),
     ]);
     expect(tenures).toHaveLength(1);
     expect(tenures[0]).toMatchObject({ frameworkId: 'fw_a', role: 'qa' });
     expect(tenures[0]?.to).toBeUndefined();
-    expect(goals.map((g) => [g.frameworkId, g.role, g.change])).toEqual([
-      ['fw_b', 'architect', 'added'],
-      ['fw_a', 'lead', 'added'],
-    ]);
-    expect(frameworkIds.sort()).toEqual(['fw_a', 'fw_b']);
+    // only frameworks of roles actually held are loaded for names
+    expect(frameworkIds).toEqual(['fw_a']);
   });
 
-  it('follows the current role into another framework, keeping each framework\'s goals', () => {
+  it('follows the current role into another framework', () => {
     // lern writes a move as: set in the new framework, then cleared in the old (targets kept).
-    const { tenures, goals } = buildRoleTimeline([
+    const { tenures } = buildRoleTimeline([
       row('2026-11-01T00:00:00.002Z', null, ['lead'], 'HRMS', ADMIN, 'fw_a'),
       row('2026-11-01T00:00:00.001Z', 'architect', [], 'HRMS', ADMIN, 'fw_b'),
       row('2026-10-01T00:00:00Z', 'qa', ['lead'], 'HRMS', ADMIN, 'fw_a'),
@@ -95,13 +83,11 @@ describe('buildRoleTimeline', () => {
       ['fw_b', 'architect', undefined],
       ['fw_a', 'qa', at('2026-11-01T00:00:00.001Z')],
     ]);
-    // the old framework's goal stays; nothing is "removed"
-    expect(goals.map((g) => [g.frameworkId, g.role, g.change])).toEqual([['fw_a', 'lead', 'added']]);
   });
 
   it('skips rows without a valid date and handles an empty history', () => {
-    expect(buildRoleTimeline([{ assignedRole: 'x', changedOn: 'nope' }])).toEqual({ tenures: [], goals: [], frameworkIds: [] });
-    expect(buildRoleTimeline([])).toEqual({ tenures: [], goals: [], frameworkIds: [] });
+    expect(buildRoleTimeline([{ assignedRole: 'x', changedOn: 'nope' }])).toEqual({ tenures: [], frameworkIds: [] });
+    expect(buildRoleTimeline([])).toEqual({ tenures: [], frameworkIds: [] });
   });
 
   it('accepts rows given in any order', () => {

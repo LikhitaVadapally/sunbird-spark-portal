@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { RoleTimeline } from './RoleTimeline';
 import type { RoleChangeActor, RoleTimeline as Timeline } from '@/services/skill/roleHistory';
 
@@ -22,14 +22,10 @@ const timeline: Timeline = {
     { frameworkId: 'fw', role: 'lead', from: T0 + 457 * DAY, heldBeforeHistory: false, by: { kind: 'admin', userId: 'a1' } },
     { frameworkId: 'fw', role: 'qa', from: T0, to: T0 + 457 * DAY, heldBeforeHistory: false, by: { kind: 'hrSystem' } },
   ],
-  goals: [
-    { frameworkId: 'fw', role: 'dev', change: 'added', on: T0 + 10 * DAY, by: { kind: 'learner' } },
-    { frameworkId: 'fw', role: 'lead', change: 'removed', on: T0 + 5 * DAY, by: { kind: 'learner' } },
-  ],
 };
 
-const renderIt = (t: Timeline = timeline, goalsOpen?: boolean) =>
-  render(<RoleTimeline timeline={t} roleName={roleName} actorLabel={actorLabel} {...(goalsOpen ? { goalsOpen } : {})} />);
+const renderIt = (t: Timeline = timeline) =>
+  render(<RoleTimeline timeline={t} roleName={roleName} actorLabel={actorLabel} />);
 
 describe('RoleTimeline', () => {
   it('lists roles newest first by name, marking only the open one as current', () => {
@@ -67,23 +63,13 @@ describe('RoleTimeline', () => {
     expect(screen.getAllByTestId('role-timeline-tenure')[0]).toHaveTextContent('admin:a1');
   });
 
-  it('keeps goal changes collapsed until opened', () => {
+  it('shows no target-role (goal) changes', () => {
     renderIt();
-    expect(screen.queryByTestId('role-timeline-goals')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('role-timeline-goals-toggle'));
-    const goals = screen.getByTestId('role-timeline-goals');
-    expect(goals).toHaveTextContent('skillProfile.roleHistory.goalAdded {"role":"Developer"}');
-    expect(goals).toHaveTextContent('skillProfile.roleHistory.goalRemoved {"role":"QA Lead"}');
-  });
-
-  it('can start with the goals open', () => {
-    renderIt(timeline, true);
-    expect(screen.getByTestId('role-timeline-goals')).toBeInTheDocument();
-  });
-
-  it('says so when no role was ever assigned, and hides an empty goals list', () => {
-    renderIt({ tenures: [], goals: [], frameworkIds: [] });
-    expect(screen.getByTestId('role-timeline-no-role')).toBeInTheDocument();
     expect(screen.queryByTestId('role-timeline-goals-toggle')).not.toBeInTheDocument();
+  });
+
+  it('says so when no role was ever assigned', () => {
+    renderIt({ tenures: [], frameworkIds: [] });
+    expect(screen.getByTestId('role-timeline-no-role')).toBeInTheDocument();
   });
 });

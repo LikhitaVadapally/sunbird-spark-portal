@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { FiArrowRight, FiClock } from 'react-icons/fi';
 import { useAppI18n } from '@/hooks/useAppI18n';
 import { useRoleHistory } from '@/hooks/useRoleHistory';
@@ -21,7 +21,6 @@ export function RoleHistoryDialog() {
   const { t, currentCode } = useAppI18n();
   const [open, setOpen] = useState(false);
   const { timeline, isLoading, isError, refetch } = useRoleHistory();
-  const roles = useMemo(() => (timeline ? { ...timeline, goals: [] } : undefined), [timeline]);
   const { metas } = useSkillFrameworks(timeline?.frameworkIds ?? []);
   // role/list names retired roles too, so an old role still reads as a name.
   const roleName = (role: string, frameworkId: string) => metas[frameworkId]?.roleNames[role] ?? role;
@@ -76,7 +75,7 @@ export function RoleHistoryDialog() {
               </button>
             </div>
           )}
-          {roles && <RoleTimeline timeline={roles} roleName={roleName} actorLabel={actorLabel} />}
+          {timeline && <RoleTimeline timeline={timeline} roleName={roleName} actorLabel={actorLabel} />}
         </DialogContent>
       </Dialog>
     </>

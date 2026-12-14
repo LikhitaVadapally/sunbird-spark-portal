@@ -1320,7 +1320,6 @@
       },
       "history": {
         "heading": "Historique des rôles",
-        "byLearner": "Apprenant",
         "byAdmin": "Administrateur"
       }
     },
@@ -1894,10 +1893,6 @@
       "assignedBy": "Attribué par {{who}}",
       "byOrganisation": "Votre organisation",
       "byHrSystem": "Système RH",
-      "goalsTitle_one": "Changements d'objectifs ({{count}})",
-      "goalsTitle_other": "Changements d'objectifs ({{count}})",
-      "goalAdded": "{{role}} ajouté comme objectif",
-      "goalRemoved": "{{role}} retiré des objectifs",
       "loadError": "Impossible de charger l'historique des rôles.",
       "days_one": "{{count}} jour",
       "days_other": "{{count}} jours",
