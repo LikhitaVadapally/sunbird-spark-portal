@@ -4,6 +4,7 @@ import { useAppI18n } from '@/hooks/useAppI18n';
 import { Button } from '@/components/common/Button';
 import { useSkillFrameworks, useAssignRole } from '@/hooks/useSkillProfile';
 import { userManagementService } from '@/services/UserManagementService';
+import { LearnerRoleHistory } from './LearnerRoleHistory';
 import { learnerQueryKind, toFoundUser, type FoundUser, type FoundUserWire } from './learnerLookup';
 
 type Lookup = { status: 'found'; user: FoundUser } | { status: 'none' | 'many' };
@@ -148,6 +149,9 @@ export function AssignRoleForm({ frameworkId }: AssignRoleFormProps) {
           {t('userManagement.competencyRole.failed')}
         </p>
       )}
+
+      {/* Once the learner is known, what they hold and held - so the admin sees what this replaces. */}
+      {userId && <LearnerRoleHistory learnerId={userId} />}
     </div>
   );
 }

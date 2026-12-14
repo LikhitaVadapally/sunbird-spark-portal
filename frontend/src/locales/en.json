@@ -1334,6 +1334,11 @@
         "retireTitle": "Retire {{name}}?",
         "retireBody": "Learners who already have this role keep it, but it can no longer be assigned or chosen as a target. You can reactivate it later.",
         "skillsLoadFailed": "Could not load this framework's skills, so roles can't be edited or reactivated. Refresh the page to try again."
+      },
+      "history": {
+        "heading": "Role history",
+        "byLearner": "Learner",
+        "byAdmin": "Admin"
       }
     },
     "skillFramework": {
@@ -1878,6 +1883,30 @@
     "addTarget": "Add a target role",
     "saveError": "Couldn't save this role. Please try again.",
     "loadError": "Couldn't load your role readiness.",
-    "nextStepsChoose": "Show next steps for"
+    "nextStepsChoose": "Show next steps for",
+    "roleHistory": {
+      "view": "View role history",
+      "since": "Since {{date}}",
+      "title": "Your role history",
+      "subtitle": "The roles you have held",
+      "noRole": "No role has been assigned to you yet",
+      "current": "Current",
+      "present": "Present",
+      "heldBefore": "Before {{date}}",
+      "assignedBy": "Assigned by {{who}}",
+      "byOrganisation": "Your organisation",
+      "byHrSystem": "HR system",
+      "goalsTitle_one": "Goal changes ({{count}})",
+      "goalsTitle_other": "Goal changes ({{count}})",
+      "goalAdded": "Added {{role}} as a goal",
+      "goalRemoved": "Removed {{role}} from goals",
+      "loadError": "Couldn't load the role history.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "months_one": "{{count}} mo",
+      "months_other": "{{count}} mos",
+      "years_one": "{{count}} yr",
+      "years_other": "{{count}} yrs"
+    }
   }
 }

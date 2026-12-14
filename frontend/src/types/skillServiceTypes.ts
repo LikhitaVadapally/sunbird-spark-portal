@@ -174,6 +174,33 @@ export interface RoleUpsertRequest {
   reactivate?: boolean;
 }
 
+// ---- wire: role history ----------------------------------------------------------------------
+
+/**
+ * One write to the learner's `user_role` row: the WHOLE assignment after the write, not a diff.
+ * A learner changing only their targets still produces a row repeating the assigned role.
+ *
+ * `source` is `SELF` for the learner's own `role/update` and `HRMS` for both an admin's
+ * `role/assign` (with `changedBy` = the admin) and a `/private` HR feed (`changedBy` null).
+ */
+export interface RoleHistoryEntryWire {
+  frameworkId?: string;
+  assignedRole?: string | null;
+  targetRoles?: string[] | null;
+  source?: string | null;
+  changedBy?: string | null;
+  changedOn?: string | null;
+}
+export interface RoleHistoryBody {
+  userId?: string;
+  count?: number;
+  /** Newest first. */
+  history?: RoleHistoryEntryWire[];
+}
+export interface RoleHistoryResponse extends RoleHistoryBody {
+  result?: RoleHistoryBody;
+}
+
 // ---- view types ------------------------------------------------------------------------------
 
 export const GAP_STATUS = { met: 'MET', missing: 'MISSING' } as const;

@@ -7,6 +7,7 @@ import type {
   RoleReadResponse,
   RoleUpsertRequest,
   RoleWriteResponse,
+  RoleHistoryResponse,
 } from '../../types/skillServiceTypes';
 
 /**
@@ -21,8 +22,10 @@ import type {
  *   POST /skill/v1/gap/read
  *   POST /skill/v1/recommend
  *   POST /skill/v1/role/update
+ *   POST /skill/v1/role/history                    (the learner's own role changes)
  *   GET  /competency/v1/role/list/:frameworkId   (404 when the framework has no roles)
  *   POST /competency/v1/role/{assign,read,upsert,retire}   (admin only, checked by lern)
+ *   POST /competency/v1/role/history/user         (admin only: one learner's role changes)
  *
  * `/skill/v1/coverage/read` also exists but is authoring-time, not learner-facing, so it
  * is not wired here. The `/private/*` admin routes are deliberately absent: the
@@ -70,6 +73,11 @@ export class SkillService {
     return getClient().post(`${SKILL}/role/update`, { request });
   }
 
+  /** The learner's own role changes - assigned and target - newest first. */
+  public roleHistory(): Promise<ApiResponse<RoleHistoryResponse>> {
+    return getClient().post<RoleHistoryResponse>(`${SKILL}/role/history`, { request: {} });
+  }
+
   /** Live roles and the skills each requires, plus every role's name. 404 when there are no roles. */
   public roleList(frameworkId: string): Promise<ApiResponse<CompetencyFrameworkResponse>> {
     return getClient().get<CompetencyFrameworkResponse>(
@@ -96,6 +104,11 @@ export class SkillService {
   /** Roles as authored, RETIRED included - unlike `roleList`, which serves learners. */
   public roleRead(request: { frameworkId: string }): Promise<ApiResponse<RoleReadResponse>> {
     return getClient().post<RoleReadResponse>(`${COMPETENCY}/role/read`, { request });
+  }
+
+  /** One learner's role changes, for an admin. The learner is `historyUserId`, not the token. */
+  public userRoleHistory(historyUserId: string): Promise<ApiResponse<RoleHistoryResponse>> {
+    return getClient().post<RoleHistoryResponse>(`${COMPETENCY}/role/history/user`, { request: { historyUserId } });
   }
 
   /** Creates or replaces a role. `skills` is the FULL set; omitted skills are removed. */

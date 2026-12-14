@@ -1317,6 +1317,11 @@
         "retireTitle": "Retirar {{name}}?",
         "retireBody": "Os aprendizes que já têm esta função mantêm-na, mas ela deixa de poder ser atribuída ou escolhida como alvo. Pode reativá-la mais tarde.",
         "skillsLoadFailed": "Não foi possível carregar as habilidades deste referencial, por isso as funções não podem ser editadas nem reativadas. Atualize a página para tentar novamente."
+      },
+      "history": {
+        "heading": "Histórico de funções",
+        "byLearner": "Formando",
+        "byAdmin": "Administrador"
       }
     },
     "skillFramework": {
@@ -1876,6 +1881,30 @@
     "addTarget": "Adicionar uma função-alvo",
     "saveError": "Não foi possível guardar esta função. Tente novamente.",
     "loadError": "Não foi possível carregar a sua preparação para as funções.",
-    "nextStepsChoose": "Mostrar próximos passos para"
+    "nextStepsChoose": "Mostrar próximos passos para",
+    "roleHistory": {
+      "view": "Ver histórico de funções",
+      "since": "Desde {{date}}",
+      "title": "O seu histórico de funções",
+      "subtitle": "As funções que ocupou",
+      "noRole": "Ainda não lhe foi atribuída nenhuma função",
+      "current": "Atual",
+      "present": "Presente",
+      "heldBefore": "Antes de {{date}}",
+      "assignedBy": "Atribuída por {{who}}",
+      "byOrganisation": "A sua organização",
+      "byHrSystem": "Sistema de RH",
+      "goalsTitle_one": "Alterações de objetivos ({{count}})",
+      "goalsTitle_other": "Alterações de objetivos ({{count}})",
+      "goalAdded": "{{role}} adicionada como objetivo",
+      "goalRemoved": "{{role}} removida dos objetivos",
+      "loadError": "Não foi possível carregar o histórico de funções.",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "months_one": "{{count}} mês",
+      "months_other": "{{count}} meses",
+      "years_one": "{{count}} ano",
+      "years_other": "{{count}} anos"
+    }
   }
 }
