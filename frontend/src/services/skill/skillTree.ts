@@ -12,7 +12,7 @@ export interface FrameworkCategoryLike {
 
 /** A competency framework read (`/competency-framework/v3/read`), enveloped or adapter-unwrapped. */
 export interface FrameworkReadBody {
-  framework?: { categories?: FrameworkCategoryLike[] };
+  framework?: { name?: string; categories?: FrameworkCategoryLike[] };
 }
 export interface FrameworkReadResponse extends FrameworkReadBody {
   result?: FrameworkReadBody;

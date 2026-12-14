@@ -109,6 +109,16 @@ describe('normaliseGap', () => {
     expect(normaliseGap({ result: full }).current?.role).toBe('staff-nurse');
   });
 
+  // Targets can come from any framework (lern 2a2206e); older builds tag none, so the gap's own fills in.
+  it("keeps each role's framework, falling back to the gap's", () => {
+    const g = normaliseGap({ ...full, targets: [...full.targets, { role: 'dispenser', frameworkId: 'rx', readiness: 0 }] });
+    expect(g.current?.frameworkId).toBe('fw');
+    expect(g.targets.map((t) => [t.role, t.frameworkId])).toEqual([
+      ['nursing-officer', 'fw'],
+      ['dispenser', 'rx'],
+    ]);
+  });
+
   // current is null for any learner an HR feed has not touched - it is an assignment, not
   // a choice - and that is distinct from a role at 0%.
   it('leaves current undefined when the service returns null', () => {

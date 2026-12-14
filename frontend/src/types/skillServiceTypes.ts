@@ -55,6 +55,8 @@ export interface GapRowWire {
 
 export interface RoleGapWire {
   role?: string;
+  /** The framework the role belongs to; targets can come from any framework (lern 2a2206e). */
+  frameworkId?: string;
   /** False when the role cannot be measured: it does not exist, or requires no skills. */
   resolved?: boolean;
   /** Null when `resolved` is false - never a 0 or a 100 the client would show. */
@@ -231,6 +233,8 @@ export interface HeldSkill {
 
 export interface RoleGap {
   role: string;
+  /** The role's own framework: a learner's targets can span several. */
+  frameworkId: string;
   /**
    * False when the service could not measure the role (unknown, or requires nothing). Such a role
    * has no readiness to show, which is not the same as 0%.

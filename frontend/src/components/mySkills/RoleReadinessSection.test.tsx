@@ -22,10 +22,32 @@ const meta: CompetencyFrameworkMeta = {
   roleNames: { 'icu-nurse': 'ICU Nurse', officer: 'Nursing Officer', supervisor: 'Supervisor', 'old-role': 'Old Role' },
   roleCodes: ['icu-nurse', 'officer', 'supervisor'],
 };
+const pharmacy: CompetencyFrameworkMeta = {
+  ...meta,
+  frameworkId: 'rx',
+  roles: { dispenser: ['p'] },
+  roleNames: { dispenser: 'Dispenser' },
+  roleCodes: ['dispenser'],
+};
+const allMetas: Record<string, CompetencyFrameworkMeta> = { fw: meta, rx: pharmacy };
 let roleNames: Record<string, string> = {};
+let orgFrameworks: Array<{ id: string; name: string }> = [];
+const frameworkNames: Record<string, string> = { fw: 'Nursing', rx: 'Pharmacy' };
+vi.mock('@/hooks/useLearnerFrameworks', () => ({
+  useFrameworkNames: () => (id: string) => frameworkNames[id] ?? id,
+  useLearnerFrameworkSearch: () => ({ frameworks: orgFrameworks, isLoading: false, isError: false }),
+}));
+// The picker has its own tests; here it only has to hand back a pick.
+vi.mock('./targetPicker/TargetRolePicker', () => ({
+  TargetRolePicker: ({ onAdd }: { onAdd: (fw: string, code: string) => void }) => (
+    <button type="button" data-testid="add-target-role" onClick={() => onAdd('rx', 'dispenser')} />
+  ),
+}));
 vi.mock('@/hooks/useSkillProfile', () => ({
   useSkillProfile: () => ({ skills: [] }),
-  useSkillFrameworks: (ids: string[]) => ({ metas: ids.includes('fw') ? { fw: meta } : {} }),
+  useSkillFrameworks: (ids: string[]) => ({
+    metas: Object.fromEntries(ids.filter((id) => id in allMetas).map((id) => [id, allMetas[id]])),
+  }),
   // Names from the role's own framework; unresolved unless a test provides them.
   useSkillLabels: () => ({
     labelOf: (code: string) => (roleNames[code] ? { name: roleNames[code], resolved: true } : { name: code, resolved: false }),
@@ -35,6 +57,7 @@ vi.mock('@/hooks/useSkillProfile', () => ({
 
 const roleGap = (role: string, over: Partial<RoleGap> = {}): RoleGap => ({
   role,
+  frameworkId: 'fw',
   measurable: true,
   readiness: 50,
   required: 2,
@@ -52,8 +75,8 @@ const recommendFor = vi.fn();
 vi.mock('./RoleHistoryDialog', () => ({ RoleHistoryDialog: () => <button data-testid="role-history-open" /> }));
 vi.mock('@/hooks/useRoleReadiness', () => ({
   useSkillGap: () => ({ ...gapState, refetch }),
-  useSkillRecommend: (_fw: string | undefined, role: string | undefined) => {
-    recommendFor(role);
+  useSkillRecommend: (fw: string | undefined, role: string | undefined) => {
+    recommendFor(fw, role);
     return { recommendation };
   },
   useUpdateTargetRoles: () => ({ mutate, isPending: false }),
@@ -76,6 +99,7 @@ beforeEach(() => {
   };
   recommendation = undefined;
   roleNames = {};
+  orgFrameworks = [];
 });
 
 describe('RoleReadinessSection', () => {
@@ -94,27 +118,32 @@ describe('RoleReadinessSection', () => {
     expect(screen.getAllByTestId('role-history-open')).toHaveLength(1);
   });
 
-  it('adds a target from the live roles not already held', () => {
+  it("saves a picked target to the picked role's own framework", () => {
     renderSection();
-    const select = screen.getByTestId('add-target-role');
-    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'skillProfile.addTarget',
-      'Supervisor',
-    ]);
-    fireEvent.change(select, { target: { value: 'supervisor' } });
-    expect(mutate).toHaveBeenCalledWith({ add: 'supervisor' }, expect.any(Object));
+    fireEvent.click(screen.getByTestId('add-target-role'));
+    expect(mutate).toHaveBeenCalledWith({ frameworkId: 'rx', add: 'dispenser' }, expect.any(Object));
+  });
+
+  it('names each card\'s framework, and names a target from another framework from that one', () => {
+    gapState.gap!.targets = [roleGap('dispenser', { frameworkId: 'rx', outstanding: ['p'] })];
+    renderSection();
+    expect(screen.getByTestId('role-card-icu-nurse-framework')).toHaveTextContent('Nursing');
+    const target = screen.getByTestId('role-card-dispenser');
+    expect(within(target).getByText('Dispenser')).toBeInTheDocument();
+    expect(screen.getByTestId('role-card-dispenser-framework')).toHaveTextContent('Pharmacy');
   });
 
   it('removes a target and toasts when the save fails', () => {
     mutate.mockImplementation((_c: unknown, opts: { onError: () => void }) => opts.onError());
     renderSection();
     fireEvent.click(screen.getByTestId('remove-role-officer'));
-    expect(mutate).toHaveBeenCalledWith({ remove: 'officer' }, expect.any(Object));
+    expect(mutate).toHaveBeenCalledWith({ frameworkId: 'fw', remove: 'officer' }, expect.any(Object));
     expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'skillProfile.saveError' }));
   });
 
   it('says no role is assigned instead of showing 0%, and prompts for a target', () => {
     gapState.gap = { frameworkId: 'fw', targets: [], resolved: true };
+    orgFrameworks = [{ id: 'fw', name: 'Nursing' }];
     renderSection();
     expect(screen.getByTestId('role-card-unassigned')).toHaveTextContent('skillProfile.currentRoleUnset');
     // Past roles can exist without a current one, so the history stays reachable.
@@ -147,18 +176,39 @@ describe('RoleReadinessSection', () => {
     };
     renderSection();
     expect(screen.getByTestId('next-step-c1')).toHaveAttribute('href', '/collection/c1');
-    expect(recommendFor).toHaveBeenLastCalledWith('icu-nurse');
-    fireEvent.click(screen.getByTestId('role-option-officer'));
-    expect(recommendFor).toHaveBeenLastCalledWith('officer');
+    expect(recommendFor).toHaveBeenLastCalledWith('fw', 'icu-nurse');
+    fireEvent.click(screen.getByTestId('role-option-fw:officer'));
+    expect(recommendFor).toHaveBeenLastCalledWith('fw', 'officer');
   });
 
-  it('renders nothing while loading, or when there are no roles at all', () => {
+  it("asks for next steps in a target's own framework", () => {
+    recommendation = {
+      role: 'dispenser',
+      frameworkId: 'rx',
+      outstanding: ['p'],
+      candidates: [
+        { identifier: 'c2', name: 'Dispensing 101', primaryCategory: 'Course', skills: ['p'], gapCovered: 1, alreadyHeld: 0, totalSkills: 1 },
+      ],
+    };
+    gapState.gap!.targets = [roleGap('dispenser', { frameworkId: 'rx', outstanding: ['p'] })];
+    renderSection();
+    fireEvent.click(screen.getByTestId('role-option-rx:dispenser'));
+    expect(recommendFor).toHaveBeenLastCalledWith('rx', 'dispenser');
+  });
+
+  it('renders nothing while loading, or with no roles and no framework to pick from', () => {
     gapState = { isLoading: true, isError: false };
     const { container, unmount } = renderSection();
     expect(container).toBeEmptyDOMElement();
     unmount();
     gapState = { gap: { frameworkId: '', targets: [], resolved: false }, isLoading: false, isError: false };
-    expect(renderSection().container).toBeEmptyDOMElement();
+    const second = renderSection();
+    expect(second.container).toBeEmptyDOMElement();
+    second.unmount();
+    // with a framework in the org, a learner with no roles yet can still pick a target
+    orgFrameworks = [{ id: 'rx', name: 'Pharmacy' }];
+    renderSection();
+    expect(screen.getByTestId('add-target-role')).toBeInTheDocument();
   });
 
   it('keeps role cards in one scrolling row, with View all once they overflow it', () => {

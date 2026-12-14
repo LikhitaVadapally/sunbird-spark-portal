@@ -26,7 +26,10 @@ function wrapper() {
 
 const gap: SkillGap = {
   frameworkId: 'fw',
-  targets: [{ role: 'officer', measurable: true, readiness: 50, required: 2, met: 1, outstanding: ['b'], held: ['a'] }],
+  targets: [
+    { role: 'officer', frameworkId: 'fw', measurable: true, readiness: 50, required: 2, met: 1, outstanding: ['b'], held: ['a'] },
+    { role: 'dispenser', frameworkId: 'rx', measurable: true, readiness: 0, required: 1, met: 0, outstanding: ['p'], held: [] },
+  ],
   resolved: true,
 };
 
@@ -71,24 +74,25 @@ describe('useSkillRecommend', () => {
 });
 
 describe('useUpdateTargetRoles', () => {
-  // role/update replaces the stored set: dropping the other targets here would erase them.
-  it('sends every kept target along with the added one', async () => {
+  // role/update replaces one framework's stored set: dropping its other targets would erase them,
+  // and sending another framework's targets would copy them in.
+  it("sends that framework's kept targets along with the added one, and no other framework's", async () => {
     updateTargetRoles.mockResolvedValue({ data: {} });
-    const { result } = renderHook(() => useUpdateTargetRoles('fw', gap), { wrapper: wrapper() });
-    await act(() => result.current.mutateAsync({ add: 'supervisor' }));
+    const { result } = renderHook(() => useUpdateTargetRoles(gap), { wrapper: wrapper() });
+    await act(() => result.current.mutateAsync({ frameworkId: 'fw', add: 'supervisor' }));
     expect(updateTargetRoles).toHaveBeenCalledWith({ frameworkId: 'fw', targetRoles: ['officer', 'supervisor'] });
   });
 
-  it('sends the remaining targets when one is removed', async () => {
+  it("removes a target from its own framework, even when it isn't the current role's", async () => {
     updateTargetRoles.mockResolvedValue({ data: {} });
-    const { result } = renderHook(() => useUpdateTargetRoles('fw', gap), { wrapper: wrapper() });
-    await act(() => result.current.mutateAsync({ remove: 'officer' }));
-    expect(updateTargetRoles).toHaveBeenCalledWith({ frameworkId: 'fw', targetRoles: [] });
+    const { result } = renderHook(() => useUpdateTargetRoles(gap), { wrapper: wrapper() });
+    await act(() => result.current.mutateAsync({ frameworkId: 'rx', remove: 'dispenser' }));
+    expect(updateTargetRoles).toHaveBeenCalledWith({ frameworkId: 'rx', targetRoles: [] });
   });
 
   it('refuses to save without a framework', async () => {
-    const { result } = renderHook(() => useUpdateTargetRoles(undefined, gap), { wrapper: wrapper() });
-    await expect(result.current.mutateAsync({ add: 'x' })).rejects.toThrow();
+    const { result } = renderHook(() => useUpdateTargetRoles(gap), { wrapper: wrapper() });
+    await expect(result.current.mutateAsync({ frameworkId: '', add: 'x' })).rejects.toThrow();
     expect(updateTargetRoles).not.toHaveBeenCalled();
   });
 });
