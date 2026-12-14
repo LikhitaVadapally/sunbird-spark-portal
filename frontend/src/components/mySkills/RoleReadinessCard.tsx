@@ -50,7 +50,7 @@ function SkillChips({ label, codes, nameOf, tone, testId }: SkillChipsProps) {
  * Neither "no role assigned" nor "role cannot be measured" renders a percentage: either as 0% would
  * tell a qualified learner they are unqualified.
  */
-export function RoleReadinessCard({ kind, card, nameOf, onRemove, isRemoving, footer }: RoleReadinessCardProps) {
+export function RoleReadinessCard({ kind, card, nameOf, onRemove, isRemoving, footer }: Readonly<RoleReadinessCardProps>) {
   const { t } = useAppI18n();
   const isAssigned = kind === 'assigned';
   const gap = card?.gap;

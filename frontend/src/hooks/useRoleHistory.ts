@@ -45,7 +45,7 @@ export function useUserRoleHistory(learnerId: string | undefined): TimelineQuery
  * lookup leaves the id out, and the caller falls back to a generic "Admin".
  */
 export function useUserNames(ids: string[]): Record<string, string> {
-  const sorted = useMemo(() => [...new Set(ids)].sort(), [ids]);
+  const sorted = useMemo(() => [...new Set(ids)].sort((a, b) => a.localeCompare(b)), [ids]);
   const query = useQuery({
     queryKey: ['userNames', sorted],
     queryFn: async () => {

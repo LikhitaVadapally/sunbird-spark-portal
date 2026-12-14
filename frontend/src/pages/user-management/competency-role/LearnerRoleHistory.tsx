@@ -15,7 +15,7 @@ interface LearnerRoleHistoryProps {
  *
  * Admins who made a change are shown by name (one user search for all of them), else "Admin".
  */
-export function LearnerRoleHistory({ learnerId }: LearnerRoleHistoryProps) {
+export function LearnerRoleHistory({ learnerId }: Readonly<LearnerRoleHistoryProps>) {
   const { t } = useAppI18n();
   const { timeline, isLoading, isError, refetch } = useUserRoleHistory(learnerId);
   const { metas } = useSkillFrameworks(timeline?.frameworkIds ?? []);

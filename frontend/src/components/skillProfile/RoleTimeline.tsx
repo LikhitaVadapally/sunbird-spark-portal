@@ -18,7 +18,7 @@ interface RoleTimelineProps {
  * A learner's roles as a LinkedIn-style "Experience" list - the current one on top, marked
  * Present - followed by the goals (target roles) they added and removed, collapsed by default.
  */
-export function RoleTimeline({ timeline, roleName, actorLabel, goalsOpen = false, testId = 'role-timeline' }: RoleTimelineProps) {
+export function RoleTimeline({ timeline, roleName, actorLabel, goalsOpen = false, testId = 'role-timeline' }: Readonly<RoleTimelineProps>) {
   const { t, currentCode } = useAppI18n();
   const [showGoals, setShowGoals] = useState(goalsOpen);
   // "Now" for the current role's length, read once: render must stay pure.

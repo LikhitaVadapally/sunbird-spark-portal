@@ -75,7 +75,7 @@ export function actorOf(source: string | null | undefined, changedBy: string | n
 }
 
 function toEntry(w: RoleHistoryEntryWire): Entry | undefined {
-  const on = w.changedOn ? Date.parse(w.changedOn) : NaN;
+  const on = w.changedOn ? Date.parse(w.changedOn) : Number.NaN;
   if (Number.isNaN(on)) return undefined;
   return {
     frameworkId: w.frameworkId ?? '',
@@ -150,7 +150,10 @@ export function buildRoleTimeline(history: RoleHistoryEntryWire[]): RoleTimeline
   });
 
   const frameworkIds = [...new Set(entries.map((e) => e.frameworkId).filter(Boolean))];
-  return { tenures: tenures.reverse(), goals: goals.reverse(), frameworkIds };
+  // Built oldest first; shown newest first.
+  tenures.reverse();
+  goals.reverse();
+  return { tenures, goals, frameworkIds };
 }
 
 /**
