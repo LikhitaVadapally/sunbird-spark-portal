@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { FiChevronDown, FiMinus, FiPlus } from 'react-icons/fi';
 import { useAppI18n } from '@/hooks/useAppI18n';
 import { formatShortDate } from '@/utils/dateUtils';
 import { tenureLength, type RoleChangeActor, type RoleTimeline as Timeline } from '@/services/skill/roleHistory';
@@ -9,18 +8,15 @@ interface RoleTimelineProps {
   roleName: (role: string, frameworkId: string) => string;
   /** Who made a change, worded for the viewer ("You" for a learner, a name for an admin). */
   actorLabel: (by: RoleChangeActor) => string;
-  /** Open the goals list from the start (the admin view, where the list is the point). */
-  goalsOpen?: boolean;
   testId?: string;
 }
 
 /**
  * A learner's roles as a LinkedIn-style "Experience" list - the current one on top, marked
- * Present - followed by the goals (target roles) they added and removed, collapsed by default.
+ * Present.
  */
-export function RoleTimeline({ timeline, roleName, actorLabel, goalsOpen = false, testId = 'role-timeline' }: Readonly<RoleTimelineProps>) {
+export function RoleTimeline({ timeline, roleName, actorLabel, testId = 'role-timeline' }: Readonly<RoleTimelineProps>) {
   const { t, currentCode } = useAppI18n();
-  const [showGoals, setShowGoals] = useState(goalsOpen);
   // "Now" for the current role's length, read once: render must stay pure.
   const [now] = useState(() => Date.now());
   const date = (ms: number) => formatShortDate(ms, currentCode);
@@ -83,47 +79,6 @@ export function RoleTimeline({ timeline, roleName, actorLabel, goalsOpen = false
         </ol>
       )}
 
-      {timeline.goals.length > 0 && (
-        <div className="flex flex-col gap-2 border-t border-sunbird-gray-e5 pt-4">
-          <button
-            type="button"
-            onClick={() => setShowGoals((v) => !v)}
-            aria-expanded={showGoals}
-            className="flex items-center justify-between text-sm font-semibold text-foreground"
-            data-testid={`${testId}-goals-toggle`}
-          >
-            {t('skillProfile.roleHistory.goalsTitle', { count: timeline.goals.length })}
-            <FiChevronDown className={`h-4 w-4 transition-transform ${showGoals ? 'rotate-180' : ''}`} />
-          </button>
-          {showGoals && (
-            <ul className="flex flex-col gap-2" data-testid={`${testId}-goals`}>
-              {timeline.goals.map((g, i) => {
-                const by = actorLabel(g.by);
-                return (
-                  <li key={`${g.on}-${g.frameworkId}-${g.role}-${i}`} className="flex items-start gap-2 text-sm">
-                    {g.change === 'added' ? (
-                      <FiPlus className="mt-0.5 h-4 w-4 shrink-0 text-sunbird-green" aria-hidden="true" />
-                    ) : (
-                      <FiMinus className="mt-0.5 h-4 w-4 shrink-0 text-sunbird-gray-75" aria-hidden="true" />
-                    )}
-                    <div className="flex flex-1 flex-col">
-                      <span className="text-foreground">
-                        {t(g.change === 'added' ? 'skillProfile.roleHistory.goalAdded' : 'skillProfile.roleHistory.goalRemoved', {
-                          role: roleName(g.role, g.frameworkId),
-                        })}
-                      </span>
-                      <span className="text-xs text-sunbird-gray-75">
-                        {date(g.on)}
-                        {by && ` · ${by}`}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
     </div>
   );
 }

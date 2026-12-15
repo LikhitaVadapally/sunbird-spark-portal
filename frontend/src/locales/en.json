@@ -1337,7 +1337,6 @@
       },
       "history": {
         "heading": "Role history",
-        "byLearner": "Learner",
         "byAdmin": "Admin"
       }
     },
@@ -1881,6 +1880,31 @@
     "notMeasurable": "This role has no skills defined yet",
     "removeTarget": "Remove {{role}}",
     "addTarget": "Add a target role",
+    "targetPicker": {
+      "subtitle": "Choose a framework, then a role in it",
+      "searchFrameworks": "Search frameworks",
+      "searchRoles": "Search roles",
+      "roles": "Roles in {{framework}}",
+      "yourFramework": "Your current role's framework",
+      "targetCount_one": "{{count}} target",
+      "targetCount_other": "{{count}} targets",
+      "skillCount_one": "{{count}} skill",
+      "skillCount_other": "{{count}} skills",
+      "current": "Current role",
+      "added": "Added",
+      "noFrameworks": "No frameworks match",
+      "noRoles": "This framework has no roles yet",
+      "noRoleMatch": "No roles match",
+      "pickFramework": "Choose a framework to see its roles",
+      "back": "Back",
+      "loadError": "Couldn't load the frameworks.",
+      "rolesLoadError": "Couldn't load this framework's roles."
+    },
+    "rolePicker": {
+      "choose": "Choose a role",
+      "search": "Search roles",
+      "noMatch": "No roles match"
+    },
     "saveError": "Couldn't save this role. Please try again.",
     "loadError": "Couldn't load your role readiness.",
     "nextStepsChoose": "Show next steps for",
@@ -1896,10 +1920,6 @@
       "assignedBy": "Assigned by {{who}}",
       "byOrganisation": "Your organisation",
       "byHrSystem": "HR system",
-      "goalsTitle_one": "Goal changes ({{count}})",
-      "goalsTitle_other": "Goal changes ({{count}})",
-      "goalAdded": "Added {{role}} as a goal",
-      "goalRemoved": "Removed {{role}} from goals",
       "loadError": "Couldn't load the role history.",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",

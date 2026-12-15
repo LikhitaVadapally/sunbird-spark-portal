@@ -23,7 +23,7 @@ interface SkillChipsProps {
   testId: string;
 }
 
-function SkillChips({ label, codes, nameOf, tone, testId }: SkillChipsProps) {
+function SkillChips({ label, codes, nameOf, tone, testId }: Readonly<SkillChipsProps>) {
   if (codes.length === 0) return null;
   // Same chip as "Skills you could gain next": dashed outline for a skill not yet earned.
   const chip =
@@ -90,6 +90,10 @@ export function RoleReadinessCard({ kind, card, nameOf, onRemove, isRemoving, fo
       ) : (
         <>
           <p className="mt-2 truncate text-sm font-semibold text-foreground">{card.name}</p>
+          {/* Many frameworks can hold roles of the same name: say which one this is. */}
+          <p className="truncate text-xs text-sunbird-gray-75" data-testid={`${testId}-framework`}>
+            {card.frameworkName}
+          </p>
           {!gap.measurable ? (
             <p className="mt-2 text-sm text-sunbird-gray-75" data-testid={`${testId}-unmeasurable`}>
               {t('skillProfile.notMeasurable')}

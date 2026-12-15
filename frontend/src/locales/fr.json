@@ -1320,7 +1320,6 @@
       },
       "history": {
         "heading": "Historique des rôles",
-        "byLearner": "Apprenant",
         "byAdmin": "Administrateur"
       }
     },
@@ -1879,6 +1878,31 @@
     "notMeasurable": "Aucune compétence n'est encore définie pour ce rôle",
     "removeTarget": "Retirer {{role}}",
     "addTarget": "Ajouter un rôle cible",
+    "targetPicker": {
+      "subtitle": "Choisissez un référentiel, puis un rôle",
+      "searchFrameworks": "Rechercher des référentiels",
+      "searchRoles": "Rechercher des rôles",
+      "roles": "Rôles de {{framework}}",
+      "yourFramework": "Référentiel de votre rôle actuel",
+      "targetCount_one": "{{count}} cible",
+      "targetCount_other": "{{count}} cibles",
+      "skillCount_one": "{{count}} compétence",
+      "skillCount_other": "{{count}} compétences",
+      "current": "Rôle actuel",
+      "added": "Ajouté",
+      "noFrameworks": "Aucun référentiel ne correspond",
+      "noRoles": "Ce référentiel n'a pas encore de rôles",
+      "noRoleMatch": "Aucun rôle ne correspond",
+      "pickFramework": "Choisissez un référentiel pour voir ses rôles",
+      "back": "Retour",
+      "loadError": "Impossible de charger les référentiels.",
+      "rolesLoadError": "Impossible de charger les rôles de ce référentiel."
+    },
+    "rolePicker": {
+      "choose": "Choisissez un rôle",
+      "search": "Rechercher des rôles",
+      "noMatch": "Aucun rôle ne correspond"
+    },
     "saveError": "Impossible d'enregistrer ce rôle. Veuillez réessayer.",
     "loadError": "Impossible de charger votre niveau de préparation.",
     "nextStepsChoose": "Afficher les prochaines étapes pour",
@@ -1894,10 +1918,6 @@
       "assignedBy": "Attribué par {{who}}",
       "byOrganisation": "Votre organisation",
       "byHrSystem": "Système RH",
-      "goalsTitle_one": "Changements d'objectifs ({{count}})",
-      "goalsTitle_other": "Changements d'objectifs ({{count}})",
-      "goalAdded": "{{role}} ajouté comme objectif",
-      "goalRemoved": "{{role}} retiré des objectifs",
       "loadError": "Impossible de charger l'historique des rôles.",
       "days_one": "{{count}} jour",
       "days_other": "{{count}} jours",

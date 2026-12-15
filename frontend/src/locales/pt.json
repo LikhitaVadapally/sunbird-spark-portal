@@ -1320,7 +1320,6 @@
       },
       "history": {
         "heading": "Histórico de funções",
-        "byLearner": "Formando",
         "byAdmin": "Administrador"
       }
     },
@@ -1879,6 +1878,31 @@
     "notMeasurable": "Esta função ainda não tem competências definidas",
     "removeTarget": "Remover {{role}}",
     "addTarget": "Adicionar uma função-alvo",
+    "targetPicker": {
+      "subtitle": "Escolha uma estrutura e depois uma função",
+      "searchFrameworks": "Pesquisar estruturas",
+      "searchRoles": "Pesquisar funções",
+      "roles": "Funções em {{framework}}",
+      "yourFramework": "Estrutura da sua função atual",
+      "targetCount_one": "{{count}} meta",
+      "targetCount_other": "{{count}} metas",
+      "skillCount_one": "{{count}} competência",
+      "skillCount_other": "{{count}} competências",
+      "current": "Função atual",
+      "added": "Adicionada",
+      "noFrameworks": "Nenhuma estrutura corresponde",
+      "noRoles": "Esta estrutura ainda não tem funções",
+      "noRoleMatch": "Nenhuma função corresponde",
+      "pickFramework": "Escolha uma estrutura para ver as suas funções",
+      "back": "Voltar",
+      "loadError": "Não foi possível carregar as estruturas.",
+      "rolesLoadError": "Não foi possível carregar as funções desta estrutura."
+    },
+    "rolePicker": {
+      "choose": "Escolha uma função",
+      "search": "Pesquisar funções",
+      "noMatch": "Nenhuma função corresponde"
+    },
     "saveError": "Não foi possível guardar esta função. Tente novamente.",
     "loadError": "Não foi possível carregar a sua preparação para as funções.",
     "nextStepsChoose": "Mostrar próximos passos para",
@@ -1894,10 +1918,6 @@
       "assignedBy": "Atribuída por {{who}}",
       "byOrganisation": "A sua organização",
       "byHrSystem": "Sistema de RH",
-      "goalsTitle_one": "Alterações de objetivos ({{count}})",
-      "goalsTitle_other": "Alterações de objetivos ({{count}})",
-      "goalAdded": "{{role}} adicionada como objetivo",
-      "goalRemoved": "{{role}} removida dos objetivos",
       "loadError": "Não foi possível carregar o histórico de funções.",
       "days_one": "{{count}} dia",
       "days_other": "{{count}} dias",

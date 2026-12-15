@@ -2,7 +2,8 @@ import type { RoleHistoryEntryWire, RoleHistoryResponse } from '@/types/skillSer
 
 /**
  * Turns lern's role history into what a person reads: the roles a learner held, each with its
- * dates, and the goals (target roles) they added or dropped.
+ * dates. Target-role (goal) changes are left out everywhere: learners change those at will, so
+ * their history says little (agreed with Aiman, 14 Dec 2026).
  *
  * `user_role` has ONE ROW PER FRAMEWORK (lern `2a2206e`): each holds that framework's targets, and
  * at most one row holds the learner's single current role. A history row is a snapshot of one
@@ -11,7 +12,7 @@ import type { RoleHistoryEntryWire, RoleHistoryResponse } from '@/types/skillSer
  * framework writes two rows: set in the new framework, then cleared in the old.
  *
  * So the state is rebuilt per framework, row by row, and a tenure starts only where the learner's
- * current role (or its framework) actually changes. Goals are diffed within each framework.
+ * current role (or its framework) actually changes.
  */
 
 /** Who made a change, as far as the UI may say. */
@@ -39,20 +40,10 @@ export interface RoleTenure {
   by: RoleChangeActor;
 }
 
-export interface GoalChange {
-  frameworkId: string;
-  role: string;
-  change: 'added' | 'removed';
-  on: number;
-  by: RoleChangeActor;
-}
-
 export interface RoleTimeline {
   /** Newest first; the first one has no `to` when the learner holds a role now. */
   tenures: RoleTenure[];
-  /** Newest first. */
-  goals: GoalChange[];
-  /** Every framework a role belongs to, for loading role names. */
+  /** Every framework a held role belongs to, for loading role names. */
   frameworkIds: string[];
 }
 
@@ -101,15 +92,14 @@ export function buildRoleTimeline(history: RoleHistoryEntryWire[]): RoleTimeline
     .map(({ e }) => e);
 
   /** Each framework's row as last written, plus when its current role was set. */
-  const rows = new Map<string, { assignedRole: string; assignedAt: number; targetRoles: string[] }>();
+  const rows = new Map<string, { assignedRole: string; assignedAt: number }>();
   const tenures: RoleTenure[] = [];
-  const goals: GoalChange[] = [];
   let open: RoleTenure | undefined;
 
   entries.forEach((e) => {
     const before = rows.get(e.frameworkId);
     const assignedAt = e.assignedRole && e.assignedRole === before?.assignedRole ? before.assignedAt : e.on;
-    rows.set(e.frameworkId, { assignedRole: e.assignedRole, assignedAt, targetRoles: e.targetRoles });
+    rows.set(e.frameworkId, { assignedRole: e.assignedRole, assignedAt });
 
     // The learner's current role is the most recently set one; during a move the old framework
     // still holds it for a moment, until its clearing row arrives.
@@ -139,21 +129,12 @@ export function buildRoleTimeline(history: RoleHistoryEntryWire[]): RoleTimeline
         tenures.push(open);
       }
     }
-
-    const prior = before?.targetRoles ?? [];
-    prior
-      .filter((r) => !e.targetRoles.includes(r))
-      .forEach((role) => goals.push({ frameworkId: e.frameworkId, role, change: 'removed', on: e.on, by: e.by }));
-    e.targetRoles
-      .filter((r) => !prior.includes(r))
-      .forEach((role) => goals.push({ frameworkId: e.frameworkId, role, change: 'added', on: e.on, by: e.by }));
   });
 
-  const frameworkIds = [...new Set(entries.map((e) => e.frameworkId).filter(Boolean))];
+  const frameworkIds = [...new Set(tenures.map((x) => x.frameworkId).filter(Boolean))];
   // Built oldest first; shown newest first.
   tenures.reverse();
-  goals.reverse();
-  return { tenures, goals, frameworkIds };
+  return { tenures, frameworkIds };
 }
 
 /**

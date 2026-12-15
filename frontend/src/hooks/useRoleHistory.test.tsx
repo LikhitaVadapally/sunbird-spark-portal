@@ -45,7 +45,7 @@ describe('useUserRoleHistory', () => {
     const { result } = renderHook(() => useUserRoleHistory('u1'), { wrapper });
     await waitFor(() => expect(result.current.timeline).toBeDefined());
     expect(skillService.userRoleHistory).toHaveBeenCalledWith('u1');
-    expect(result.current.timeline?.goals).toHaveLength(1);
+    expect(result.current.timeline?.tenures).toHaveLength(1);
   });
 
   it('waits for a learner', () => {

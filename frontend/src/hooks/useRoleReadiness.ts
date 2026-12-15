@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { skillService, normaliseGap, normaliseRecommendation } from '@/services/skill';
-import { nextTargets } from '@/services/skill/roleReadiness';
+import { nextTargets, type TargetChange } from '@/services/skill/roleReadiness';
 import { useUserId } from './useAuthInfo';
 import { ROLE_HISTORY_KEY } from './useRoleHistory';
 import type { Recommendation, SkillGap } from '@/types/skillServiceTypes';
@@ -52,20 +52,24 @@ export function useSkillRecommend(
 /**
  * Adds or removes one target role.
  *
- * `role/update` replaces the whole stored set, so the request carries every target the learner
- * keeps (see `nextTargets`). Only targets are settable here - the assigned role is an admin's.
+ * Targets are stored per framework, and `role/update` replaces one framework's whole set, so the
+ * request goes to the changed role's framework and carries every target the learner keeps there
+ * (see `nextTargets`). Only targets are settable here - the assigned role is an admin's.
  */
-export function useUpdateTargetRoles(frameworkId: string | undefined, gap: SkillGap | undefined) {
+export function useUpdateTargetRoles(gap: SkillGap | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (change: { add?: string; remove?: string }) => {
-      if (!frameworkId) throw new Error('No framework to save target roles against');
-      await skillService.updateTargetRoles({ frameworkId, targetRoles: nextTargets(gap, change) });
+    mutationFn: async (change: TargetChange) => {
+      if (!change.frameworkId) throw new Error('No framework to save target roles against');
+      await skillService.updateTargetRoles({ frameworkId: change.frameworkId, targetRoles: nextTargets(gap, change) });
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [GAP_KEY] });
-      void queryClient.invalidateQueries({ queryKey: [RECOMMEND_KEY] });
-      void queryClient.invalidateQueries({ queryKey: [ROLE_HISTORY_KEY] });
-    },
+    // Returned, so the save stays pending until the gap is re-read: a second change built from the
+    // old gap in between would resend (or drop) the first one.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: [GAP_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [RECOMMEND_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [ROLE_HISTORY_KEY] }),
+      ]),
   });
 }
