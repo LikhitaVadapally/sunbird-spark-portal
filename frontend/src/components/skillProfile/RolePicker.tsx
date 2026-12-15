@@ -7,7 +7,7 @@ interface RolePickerProps {
   roles: string[];
   selected?: string;
   roleName: (code: string) => string;
-  /** A second line per role (its framework), shown in the dropdown, where roles can come from many. */
+  /** Each role's framework: shown in the dropdown, and on pills whose role names clash. */
   detail?: (code: string) => string;
   onSelect: (code: string) => void;
   label: string;
@@ -29,6 +29,14 @@ export function RolePicker({ roles, selected, roleName, detail, onSelect, label 
     return <RoleDropdown roles={roles} selected={selected} roleName={roleName} detail={detail} onSelect={onSelect} label={label} />;
   }
 
+  // Roles from different frameworks can share a name; only then does a pill name its framework.
+  const names = roles.map(roleName);
+  const tabLabel = (code: string) => {
+    const name = roleName(code);
+    const clash = names.filter((n) => n === name).length > 1;
+    return clash ? [name, detail?.(code)].filter(Boolean).join(' · ') : name;
+  };
+
   return (
     <div className="flex flex-col gap-2" data-testid="role-picker">
       <span className="text-xs font-medium text-sunbird-gray-75">{label}</span>
@@ -47,7 +55,7 @@ export function RolePicker({ roles, selected, roleName, detail, onSelect, label 
                 isActive ? 'bg-white text-sunbird-brick shadow-sunbird-sm' : 'text-sunbird-gray-75 hover:text-foreground'
               }`}
             >
-              {roleName(code)}
+              {tabLabel(code)}
             </button>
           );
         })}

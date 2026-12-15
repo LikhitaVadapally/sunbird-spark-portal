@@ -1904,7 +1904,8 @@
       "noRoleMatch": "لا توجد أدوار مطابقة",
       "pickFramework": "اختر إطارًا لعرض أدواره",
       "back": "رجوع",
-      "loadError": "تعذّر تحميل الأطر."
+      "loadError": "تعذّر تحميل الأطر.",
+      "rolesLoadError": "تعذّر تحميل أدوار هذا الإطار."
     },
     "rolePicker": {
       "choose": "اختر دورًا",

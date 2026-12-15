@@ -1895,7 +1895,8 @@
       "noRoleMatch": "Nenhuma função corresponde",
       "pickFramework": "Escolha uma estrutura para ver as suas funções",
       "back": "Voltar",
-      "loadError": "Não foi possível carregar as estruturas."
+      "loadError": "Não foi possível carregar as estruturas.",
+      "rolesLoadError": "Não foi possível carregar as funções desta estrutura."
     },
     "rolePicker": {
       "choose": "Escolha uma função",

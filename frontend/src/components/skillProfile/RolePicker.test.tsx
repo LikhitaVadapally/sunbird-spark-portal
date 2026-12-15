@@ -47,4 +47,20 @@ describe('RolePicker', () => {
   it('renders nothing with no roles', () => {
     expect(renderIt([]).container).toBeEmptyDOMElement();
   });
+
+  it('names the framework on pills only where role names clash', () => {
+    const names: Record<string, string> = { 'a:dev': 'Developer', 'b:dev': 'Developer', 'a:lead': 'Lead' };
+    render(
+      <RolePicker
+        roles={['a:dev', 'b:dev', 'a:lead']}
+        roleName={(c) => names[c]!}
+        detail={(c) => (c.startsWith('a') ? 'Alpha' : 'Beta')}
+        onSelect={vi.fn()}
+        label="Show next steps for"
+      />
+    );
+    expect(screen.getByTestId('role-option-a:dev')).toHaveTextContent('Developer · Alpha');
+    expect(screen.getByTestId('role-option-b:dev')).toHaveTextContent('Developer · Beta');
+    expect(screen.getByTestId('role-option-a:lead')).toHaveTextContent(/^Lead$/);
+  });
 });

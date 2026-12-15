@@ -5,20 +5,21 @@ import { competencyFrameworkReadKey, FRAMEWORK_STALE_MS, readCompetencyFramework
 import { frameworkNameOf, searchLearnerFrameworks, type FrameworkOption } from '@/services/skill/learnerFrameworks';
 
 /** The learner's root org - the channel their org's frameworks are published under. */
-export function useLearnerChannel(): string {
-  const { data } = useUserRead();
-  return data?.data?.response?.rootOrgId ?? '';
+export function useLearnerChannel(): { channel: string; isLoading: boolean } {
+  const { data, isLoading } = useUserRead();
+  return { channel: data?.data?.response?.rootOrgId ?? '', isLoading };
 }
 
 /**
  * The org's Live competency frameworks matching `query` (searched on the server). `enabled` keeps
- * the picker from searching until it is open.
+ * the picker from searching until it is open. With no org to search in (profile unreadable) it
+ * reports an error rather than loading forever.
  */
 export function useLearnerFrameworkSearch(
   query: string,
   enabled: boolean
-): { frameworks: FrameworkOption[]; isLoading: boolean; isError: boolean } {
-  const channel = useLearnerChannel();
+): { frameworks: FrameworkOption[]; isLoading: boolean; isError: boolean; isPlaceholder: boolean } {
+  const { channel, isLoading: channelLoading } = useLearnerChannel();
   const q = useQuery({
     queryKey: ['learnerFrameworks', channel, query.trim().toLowerCase()],
     queryFn: () => searchLearnerFrameworks(channel, query),
@@ -26,7 +27,13 @@ export function useLearnerFrameworkSearch(
     staleTime: FRAMEWORK_STALE_MS,
     placeholderData: (prev) => prev,
   });
-  return { frameworks: q.data ?? [], isLoading: !channel || q.isLoading, isError: q.isError };
+  return {
+    frameworks: q.data ?? [],
+    isLoading: enabled && (channelLoading || q.isLoading),
+    isError: q.isError || (enabled && !channel && !channelLoading),
+    /** Still showing an earlier search's results while this one loads. */
+    isPlaceholder: q.isPlaceholderData,
+  };
 }
 
 /**

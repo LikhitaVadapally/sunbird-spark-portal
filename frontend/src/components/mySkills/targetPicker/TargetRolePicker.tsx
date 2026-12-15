@@ -33,18 +33,24 @@ export function TargetRolePicker({ gap, homeFrameworkId, onAdd, disabled }: Read
   const [picked, setPicked] = useState<string>();
   const [showRoles, setShowRoles] = useState(false);
   const searchFor = useDebounce(query, 300);
-  const { frameworks, isLoading, isError } = useLearnerFrameworkSearch(searchFor, open);
+  const { frameworks, isLoading, isError, isPlaceholder } = useLearnerFrameworkSearch(searchFor, open);
   const nameOf = useFrameworkNames(homeFrameworkId ? [homeFrameworkId] : []);
 
-  // The current role's framework is pinned first while nothing is searched.
-  let list: FrameworkOption[] = frameworks;
-  if (homeFrameworkId && !searchFor.trim()) {
-    const home = frameworks.find((f) => f.id === homeFrameworkId) ?? { id: homeFrameworkId, name: nameOf(homeFrameworkId) };
-    list = [home, ...frameworks.filter((f) => f.id !== homeFrameworkId)];
-  }
-  // One framework in the org: there is nothing to choose, so go straight to its roles.
-  const onlyOne = !searchFor.trim() && !isLoading && list.length === 1 ? list[0]?.id : undefined;
-  const selected = picked ?? onlyOne ?? homeFrameworkId ?? list[0]?.id;
+  const currentFrameworkId = gap?.current?.frameworkId;
+  // The home framework is pinned first while nothing is searched - if it is one the learner may
+  // pick from: one of the org's Live frameworks, or the current role's own.
+  const homeListed = frameworks.find((f) => f.id === homeFrameworkId);
+  const homeIsCurrent = Boolean(homeFrameworkId) && homeFrameworkId === currentFrameworkId;
+  let home: FrameworkOption | undefined = homeListed;
+  if (!home && homeIsCurrent && homeFrameworkId) home = { id: homeFrameworkId, name: nameOf(homeFrameworkId) };
+  const pinned = searchFor.trim() ? undefined : home;
+  const pinnedId = pinned?.id;
+  const list: FrameworkOption[] = pinned ? [pinned, ...frameworks.filter((f) => f.id !== pinnedId)] : frameworks;
+  // One framework in the org: there is nothing to choose, so go straight to its roles. Only on a
+  // real answer - not while loading, on an error, or from an earlier search's results.
+  const settled = !searchFor.trim() && !query.trim() && !isLoading && !isError && !isPlaceholder;
+  const onlyOne = settled && frameworks.length === 1 && list.length === 1 ? list[0]?.id : undefined;
+  const selected = picked ?? onlyOne ?? home?.id ?? list[0]?.id;
   const rolesVisible = showRoles || Boolean(onlyOne);
   const selectedName = list.find((f) => f.id === selected)?.name ?? (selected ? nameOf(selected) : '');
 
@@ -86,7 +92,7 @@ export function TargetRolePicker({ gap, homeFrameworkId, onAdd, disabled }: Read
                   setPicked(id);
                   setShowRoles(true);
                 }}
-                homeId={homeFrameworkId}
+                currentId={currentFrameworkId}
                 targetCounts={targetCounts(gap)}
                 isLoading={isLoading}
                 isError={isError}

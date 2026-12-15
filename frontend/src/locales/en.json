@@ -1897,7 +1897,8 @@
       "noRoleMatch": "No roles match",
       "pickFramework": "Choose a framework to see its roles",
       "back": "Back",
-      "loadError": "Couldn't load the frameworks."
+      "loadError": "Couldn't load the frameworks.",
+      "rolesLoadError": "Couldn't load this framework's roles."
     },
     "rolePicker": {
       "choose": "Choose a role",

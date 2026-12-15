@@ -18,7 +18,7 @@ vi.mock('@/hooks/useLearnerFrameworks', () => ({
   useLearnerFrameworkSearch: (q: string, enabled: boolean) => {
     searched(q, enabled);
     const hits = org.filter((f) => f.name.toLowerCase().includes(q.trim().toLowerCase()));
-    return { frameworks: hits, isLoading: false, isError: false };
+    return searchError ? { frameworks: [], isLoading: false, isError: true } : { frameworks: hits, isLoading: false, isError: false };
   },
   useFrameworkNames: () => (id: string) => org.find((f) => f.id === id)?.name ?? id,
 }));
@@ -38,7 +38,8 @@ const metas: Record<string, CompetencyFrameworkMeta> = {
   empty: meta('empty', {}),
 };
 vi.mock('@/hooks/useSkillProfile', () => ({
-  useSkillFrameworks: (ids: string[]) => ({ metas: { [ids[0]!]: metas[ids[0]!] }, isLoading: false }),
+  useSkillFrameworks: (ids: string[]) =>
+    rolesError ? { metas: {}, isLoading: false, isError: true } : { metas: { [ids[0]!]: metas[ids[0]!] }, isLoading: false },
 }));
 
 const rg = (role: string, frameworkId: string): RoleGap => ({
@@ -52,8 +53,13 @@ const openPicker = (props: Partial<Parameters<typeof TargetRolePicker>[0]> = {})
   fireEvent.click(screen.getByTestId('add-target-role'));
 };
 
+let searchError = false;
+let rolesError = false;
+
 beforeEach(() => {
   vi.clearAllMocks();
+  searchError = false;
+  rolesError = false;
   org = [
     { id: 'empty', name: 'Admin' },
     { id: 'fw', name: 'Nursing' },
@@ -136,5 +142,35 @@ describe('TargetRolePicker', () => {
     fireEvent.click(screen.getByTestId('target-picker-framework-rx'));
     fireEvent.click(screen.getByTestId('target-picker-back'));
     expect(screen.getByTestId('target-picker-frameworks')).toBeInTheDocument();
+  });
+
+  // With no current role, the home framework is only the one the learner has most skills in.
+  it("doesn't call a fallback framework the current role's, and pins it only if the org offers it", () => {
+    const noRole: SkillGap = { frameworkId: '', targets: [], resolved: true };
+    openPicker({ gap: noRole, homeFrameworkId: 'rx' });
+    const items = within(screen.getByTestId('target-picker-frameworks')).getAllByRole('button');
+    expect(items[0]).toHaveTextContent('Pharmacy');
+    expect(screen.queryByText('skillProfile.targetPicker.yourFramework')).not.toBeInTheDocument();
+  });
+
+  it("doesn't pin a fallback framework that isn't one of the org's", () => {
+    const noRole: SkillGap = { frameworkId: '', targets: [], resolved: true };
+    openPicker({ gap: noRole, homeFrameworkId: 'elsewhere' });
+    expect(screen.queryByTestId('target-picker-framework-elsewhere')).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('target-picker-frameworks')).getAllByRole('button')).toHaveLength(3);
+  });
+
+  it("shows the error, and doesn't jump into the home framework, when the search fails", () => {
+    searchError = true;
+    openPicker();
+    expect(screen.getByText('skillProfile.targetPicker.loadError')).toBeInTheDocument();
+    expect(screen.getByTestId('target-picker-back')).toBeInTheDocument();
+  });
+
+  it("says a framework's roles failed to load, rather than that it has none", () => {
+    rolesError = true;
+    openPicker();
+    expect(screen.getByText('skillProfile.targetPicker.rolesLoadError')).toBeInTheDocument();
+    expect(screen.queryByTestId('target-picker-no-roles')).not.toBeInTheDocument();
   });
 });

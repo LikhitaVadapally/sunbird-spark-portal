@@ -156,6 +156,8 @@ export function useSkillLabels(frameworkIds: string[]): {
 export function useSkillFrameworks(frameworkIds: string[]): {
   metas: Record<string, CompetencyFrameworkMeta | undefined>;
   isLoading: boolean;
+  /** A framework's roles could not be read (a 404 is not an error: it means "no roles"). */
+  isError?: boolean;
 } {
   const ids = useStableIds(frameworkIds);
 
@@ -186,7 +188,7 @@ export function useSkillFrameworks(frameworkIds: string[]): {
     return out;
   }, [ids, metaQueries]);
 
-  return { metas, isLoading: metaQueries.some((q) => q.isLoading) };
+  return { metas, isLoading: metaQueries.some((q) => q.isLoading), isError: metaQueries.some((q) => q.isError) };
 }
 
 /**

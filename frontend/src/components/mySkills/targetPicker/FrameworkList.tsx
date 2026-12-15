@@ -8,8 +8,8 @@ interface FrameworkListProps {
   onQuery: (q: string) => void;
   selected?: string;
   onSelect: (id: string) => void;
-  /** The current role's framework, pinned and marked. */
-  homeId?: string;
+  /** The current role's framework, marked as such. */
+  currentId?: string;
   /** Targets the learner already has, per framework. */
   targetCounts: Record<string, number>;
   isLoading: boolean;
@@ -23,7 +23,7 @@ export function FrameworkList({
   onQuery,
   selected,
   onSelect,
-  homeId,
+  currentId,
   targetCounts,
   isLoading,
   isError,
@@ -61,9 +61,9 @@ export function FrameworkList({
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{f.name}</span>
-                  {(f.id === homeId || count > 0) && (
+                  {(f.id === currentId || count > 0) && (
                     <span className="truncate text-xs text-sunbird-gray-75">
-                      {[f.id === homeId ? t(k('yourFramework')) : '', count > 0 ? t(k('targetCount'), { count }) : '']
+                      {[f.id === currentId ? t(k('yourFramework')) : '', count > 0 ? t(k('targetCount'), { count }) : '']
                         .filter(Boolean)
                         .join(' · ')}
                     </span>

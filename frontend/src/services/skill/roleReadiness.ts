@@ -86,24 +86,6 @@ export function buildRoleCards(
   return [...(gap.current ? [card(gap.current, 'assigned')] : []), ...targets];
 }
 
-/** Role codes the learner already holds or targets in one framework. */
-export function takenRoles(gap: SkillGap | undefined, frameworkId: string): Set<string> {
-  const inFramework = [...(gap?.current ? [gap.current] : []), ...(gap?.targets ?? [])].filter(
-    (g) => g.frameworkId === frameworkId
-  );
-  return new Set(inFramework.map((g) => g.role));
-}
-
-/** Live roles of one framework the learner can still aim at: not their current role, not already a target. */
-export function addableRoles(
-  meta: CompetencyFrameworkMeta | undefined,
-  gap: SkillGap | undefined,
-  frameworkId: string
-): string[] {
-  const taken = takenRoles(gap, frameworkId);
-  return (meta?.roleCodes ?? []).filter((code) => !taken.has(code));
-}
-
 /** How many targets the learner has in each framework. */
 export function targetCounts(gap: SkillGap | undefined): Record<string, number> {
   const counts: Record<string, number> = {};

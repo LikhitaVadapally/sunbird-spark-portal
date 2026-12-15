@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  addableRoles,
   buildRoleCards,
   gapFrameworkIds,
   nextTargets,
@@ -112,19 +111,6 @@ describe('buildRoleCards', () => {
   it('flags nothing before the framework loads, and is empty without a gap', () => {
     expect(buildRoleCards(gap({ current: roleGap('old-role') }), {})[0]!.retired).toBe(false);
     expect(buildRoleCards(undefined, metas)).toEqual([]);
-  });
-});
-
-describe('addableRoles', () => {
-  it('offers live roles of that framework that are neither assigned nor targeted there', () => {
-    expect(addableRoles(meta, gap(), 'fw')).toEqual(['supervisor']);
-    // the same code taken in another framework does not block it here
-    expect(addableRoles(pharmacy, gap(), 'rx')).toEqual(['officer', 'dispenser']);
-  });
-
-  it('offers every live role to a learner with no roles, and nothing without a framework', () => {
-    expect(addableRoles(meta, undefined, 'fw')).toEqual(meta.roleCodes);
-    expect(addableRoles(undefined, gap(), 'fw')).toEqual([]);
   });
 });
 

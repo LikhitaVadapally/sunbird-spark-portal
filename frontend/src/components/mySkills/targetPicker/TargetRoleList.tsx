@@ -21,7 +21,7 @@ export function TargetRoleList({ frameworkId, added, currentRole, onPick, disabl
   const { t } = useAppI18n();
   const k = (key: string) => `skillProfile.targetPicker.${key}`;
   const [query, setQuery] = useState('');
-  const { metas, isLoading } = useSkillFrameworks([frameworkId]);
+  const { metas, isLoading, isError } = useSkillFrameworks([frameworkId]);
   const meta = metas[frameworkId];
 
   const roles = useMemo(() => {
@@ -37,7 +37,13 @@ export function TargetRoleList({ frameworkId, added, currentRole, onPick, disabl
   }, [meta, query]);
 
   let body;
-  if (isLoading && !meta) {
+  if (isError && !meta) {
+    body = (
+      <p className="px-3 py-2 text-sm text-sunbird-brick" role="alert">
+        {t(k('rolesLoadError'))}
+      </p>
+    );
+  } else if (isLoading && !meta) {
     body = <p className="px-3 py-2 text-sm text-sunbird-gray-75">{t('loading')}</p>;
   } else if ((meta?.roleCodes.length ?? 0) === 0) {
     body = <p className="px-3 py-2 text-sm text-sunbird-gray-75" data-testid="target-picker-no-roles">{t(k('noRoles'))}</p>;

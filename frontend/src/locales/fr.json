@@ -1895,7 +1895,8 @@
       "noRoleMatch": "Aucun rôle ne correspond",
       "pickFramework": "Choisissez un référentiel pour voir ses rôles",
       "back": "Retour",
-      "loadError": "Impossible de charger les référentiels."
+      "loadError": "Impossible de charger les référentiels.",
+      "rolesLoadError": "Impossible de charger les rôles de ce référentiel."
     },
     "rolePicker": {
       "choose": "Choisissez un rôle",

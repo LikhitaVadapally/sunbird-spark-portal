@@ -63,10 +63,13 @@ export function useUpdateTargetRoles(gap: SkillGap | undefined) {
       if (!change.frameworkId) throw new Error('No framework to save target roles against');
       await skillService.updateTargetRoles({ frameworkId: change.frameworkId, targetRoles: nextTargets(gap, change) });
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [GAP_KEY] });
-      void queryClient.invalidateQueries({ queryKey: [RECOMMEND_KEY] });
-      void queryClient.invalidateQueries({ queryKey: [ROLE_HISTORY_KEY] });
-    },
+    // Returned, so the save stays pending until the gap is re-read: a second change built from the
+    // old gap in between would resend (or drop) the first one.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: [GAP_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [RECOMMEND_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [ROLE_HISTORY_KEY] }),
+      ]),
   });
 }

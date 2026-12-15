@@ -95,4 +95,20 @@ describe('useUpdateTargetRoles', () => {
     await expect(result.current.mutateAsync({ frameworkId: '', add: 'x' })).rejects.toThrow();
     expect(updateTargetRoles).not.toHaveBeenCalled();
   });
+
+  // A second change built from the old gap would resend or drop the first, so the save only
+  // finishes once the gap has been re-read.
+  it('stays pending until the gap has been re-read', async () => {
+    gapRead.mockResolvedValueOnce({ data: { frameworkId: 'fw', current: null, targets: [] } });
+    let finishReread: (v: unknown) => void = () => {};
+    gapRead.mockReturnValueOnce(new Promise((r) => (finishReread = r)));
+    updateTargetRoles.mockResolvedValue({ data: {} });
+    const { result } = renderHook(() => ({ gap: useSkillGap(), save: useUpdateTargetRoles(gap) }), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.gap.gap).toBeDefined());
+    act(() => result.current.save.mutate({ frameworkId: 'fw', add: 'supervisor' }));
+    await waitFor(() => expect(gapRead).toHaveBeenCalledTimes(2));
+    expect(result.current.save.isPending).toBe(true);
+    await act(async () => finishReread({ data: { frameworkId: 'fw', current: null, targets: [] } }));
+    await waitFor(() => expect(result.current.save.isPending).toBe(false));
+  });
 });

@@ -7,7 +7,10 @@ import { searchLearnerFrameworks } from '@/services/skill/learnerFrameworks';
 import { readCompetencyFramework } from '@/services/skill/competencyFrameworkRead';
 
 let rootOrgId: string | undefined = 'org1';
-vi.mock('./useUserRead', () => ({ useUserRead: () => ({ data: { data: { response: { rootOrgId } } } }) }));
+let profileLoading = false;
+vi.mock('./useUserRead', () => ({
+  useUserRead: () => ({ data: profileLoading ? undefined : { data: { response: { rootOrgId } } }, isLoading: profileLoading }),
+}));
 vi.mock('@/services/skill/learnerFrameworks', async (orig) => ({
   ...(await orig<typeof import('@/services/skill/learnerFrameworks')>()),
   searchLearnerFrameworks: vi.fn(),
@@ -24,13 +27,14 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 beforeEach(() => {
   vi.clearAllMocks();
   rootOrgId = 'org1';
+  profileLoading = false;
 });
 
 describe('useLearnerChannel', () => {
   it("is the learner's root org, or empty until it is known", () => {
-    expect(renderHook(() => useLearnerChannel()).result.current).toBe('org1');
-    rootOrgId = undefined;
-    expect(renderHook(() => useLearnerChannel()).result.current).toBe('');
+    expect(renderHook(() => useLearnerChannel()).result.current).toEqual({ channel: 'org1', isLoading: false });
+    profileLoading = true;
+    expect(renderHook(() => useLearnerChannel()).result.current).toEqual({ channel: '', isLoading: true });
   });
 });
 
@@ -42,12 +46,20 @@ describe('useLearnerFrameworkSearch', () => {
     expect(searchLearnerFrameworks).toHaveBeenCalledWith('org1', 'nur');
   });
 
-  it('waits while disabled, or until the org is known', () => {
-    renderHook(() => useLearnerFrameworkSearch('', false), { wrapper });
+  it('waits while disabled, or while the profile loads', () => {
+    expect(renderHook(() => useLearnerFrameworkSearch('', false), { wrapper }).result.current.isLoading).toBe(false);
+    profileLoading = true;
+    const { result } = renderHook(() => useLearnerFrameworkSearch('', true), { wrapper });
+    expect(searchLearnerFrameworks).not.toHaveBeenCalled();
+    expect(result.current).toMatchObject({ isLoading: true, isError: false });
+  });
+
+  // e.g. the profile could not be read: say so, rather than spin forever
+  it('reports an error when there is no org to search in', () => {
     rootOrgId = undefined;
     const { result } = renderHook(() => useLearnerFrameworkSearch('', true), { wrapper });
     expect(searchLearnerFrameworks).not.toHaveBeenCalled();
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current).toMatchObject({ isLoading: false, isError: true });
   });
 });
 
