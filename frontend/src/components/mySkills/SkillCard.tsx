@@ -4,7 +4,7 @@ import { useAppI18n } from '@/hooks/useAppI18n';
 import { getLearningPathStatusPath } from '@/utils/getContentDetailPath';
 import { formatShortDate } from '@/utils/dateUtils';
 import { toSourceKind } from '@/services/skill/mySkills';
-import { alsoTaughtIn } from '@/services/skill/evidenceSources';
+import { alsoTaughtIn, visibleEvidence } from '@/services/skill/evidenceSources';
 import type { MySkillEntry, SkillPathRef, SkillSourceKind } from '@/services/skill/mySkills';
 import type { SkillLabel } from '@/services/skill';
 import type { SkillEvidence } from '@/types/skillServiceTypes';
@@ -77,6 +77,7 @@ export function SkillCard({ entry, label, isExpanded, onToggle }: SkillCardProps
   const location = useLocation();
   const { gained, source, gainedAt, evidence, paths } = entry;
   const sourceLabel = (kind: string) => t(`mySkills.source.${kind}`);
+  const shownEvidence = visibleEvidence(evidence);
 
   return (
     <div
@@ -144,11 +145,11 @@ export function SkillCard({ entry, label, isExpanded, onToggle }: SkillCardProps
                 <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-sunbird-gray-75">
                   {t('mySkills.howEarned')}
                 </span>
-                {evidence.length === 0 ? (
+                {shownEvidence.length === 0 ? (
                   <p className="text-xs text-sunbird-gray-75">{t('mySkills.noEvidence')}</p>
                 ) : (
                   <ul className="flex flex-col gap-1.5">
-                    {evidence.map((ev) => {
+                    {shownEvidence.map((ev) => {
                       const row = evidenceRow(ev, entry, currentCode);
                       return (
                         <li key={ev.evidenceId} className="flex flex-col gap-0.5 text-xs">

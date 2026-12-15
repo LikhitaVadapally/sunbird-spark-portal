@@ -215,6 +215,8 @@ export interface SkillEvidence {
   sourceName?: string;
   /** The enrolled Learning Path the source sits in, when it does. */
   sourcePath?: { pathId: string; contextId?: string; pathName: string };
+  /** The source is the path itself or one of its levels, not a course/assessment inside it. */
+  fromContainer?: boolean;
   score?: number;
   maxScore?: number;
   issuerId?: string;
