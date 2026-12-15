@@ -59,6 +59,18 @@ describe('ContentRow', () => {
     expect(link).toHaveAttribute('href', '/collection/col-1/content/content-1');
   });
 
+  it('shows a lock instead of greying out a lesson the learner has not joined for', () => {
+    renderContentRow({ ...defaultProps, contentBlocked: true });
+    const row = screen.getByText('Test Lesson').closest('[aria-disabled="true"]');
+    expect(row).not.toHaveClass('opacity-60');
+    expect(screen.getByTestId('content-row-lock')).toHaveAttribute('aria-label', 'courseDetails.mustJoinToAccessContent');
+  });
+
+  it('shows no lock on a lesson the learner can open (negative)', () => {
+    renderContentRow({ ...defaultProps, contentBlocked: false });
+    expect(screen.queryByTestId('content-row-lock')).not.toBeInTheDocument();
+  });
+
   it('renders as div with aria-disabled when contentBlocked is true', () => {
     renderContentRow({ ...defaultProps, contentBlocked: true });
     expect(screen.queryByRole('link')).not.toBeInTheDocument();

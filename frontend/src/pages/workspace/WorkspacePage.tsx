@@ -27,7 +27,6 @@ import ContentDynamicFormDialog, { type ContentFormData } from "./ContentDynamic
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import "../home/home.css";
 import "./workspace.css";
-import { QumlEditor } from "@/components/quml-editor";
 import { useTelemetry } from "@/hooks/useTelemetry";
 import useInteract from "@/hooks/useInteract";
 
@@ -72,42 +71,36 @@ const COLLECTION_CONTENT_CONFIG: Record<string, {
   contentType: string;
   primaryCategory: string;
   resourceType: string;
-  descriptionKey: string;
 }> = {
   course: {
     mimeType: 'application/vnd.ekstep.content-collection',
     contentType: 'Course',
     primaryCategory: 'Course',
     resourceType: 'Course',
-    descriptionKey: 'workspace.collectionDescriptions.course',
   },
   'content-playlist': {
     mimeType: 'application/vnd.ekstep.content-collection',
     contentType: 'Collection',
     primaryCategory: 'Content Playlist',
     resourceType: 'Collection',
-    descriptionKey: 'workspace.collectionDescriptions.contentPlaylist'
   },
   'digital-textbook': {
     mimeType: 'application/vnd.ekstep.content-collection',
     contentType: 'TextBook',
     primaryCategory: 'Digital Textbook',
     resourceType: 'Collection',
-    descriptionKey: 'workspace.collectionDescriptions.digitalTextbook'
   },
   'question-paper': {
     mimeType: 'application/vnd.ekstep.content-collection',
     contentType: 'Collection',
     primaryCategory: 'Question paper',
     resourceType: 'Collection',
-    descriptionKey: 'workspace.collectionDescriptions.questionPaper'
   },
   'learning-path': {
     mimeType: 'application/vnd.ekstep.content-collection',
     contentType: 'LearningPath',
     primaryCategory: 'Learning Path',
     resourceType: 'Collection',
-    descriptionKey: 'workspace.collectionDescriptions.learningPath'
   },
 };
 
@@ -220,7 +213,7 @@ const WorkspacePage = () => {
   const [sortBy] = useState<SortOption>('updated');
   const [typeFilter, setTypeFilter] = useState<ContentTypeFilter>(() => {
     const type = searchParams.get('type');
-    return ['all', 'course', 'content', 'quiz', 'collection'].includes(type ?? '')
+    return ['all', 'course', 'content', 'quiz', 'collection', 'learningPath'].includes(type ?? '')
       ? (type as ContentTypeFilter)
       : 'all';
   });
@@ -254,7 +247,7 @@ const WorkspacePage = () => {
   // Sync typeFilter, activeView, secondaryView, enrichmentFilter from URL on back/forward
   useEffect(() => {
     const urlType = searchParams.get('type');
-    if (urlType && ['all', 'course', 'content', 'quiz', 'collection'].includes(urlType)) {
+    if (urlType && ['all', 'course', 'content', 'quiz', 'collection', 'learningPath'].includes(urlType)) {
       setTypeFilter(urlType as ContentTypeFilter);
     }
     const urlView = searchParams.get('view');
@@ -441,13 +434,11 @@ const WorkspacePage = () => {
         const config = COLLECTION_CONTENT_CONFIG[configKey];
         if (!config) throw new Error(t("workspace.errors.invalidContentType"));
 
-        const { descriptionKey, ...apiConfig } = config;
-
         const response = await contentService.contentCreate(formData.name, {
           createdBy,
           creator,
-          ...apiConfig,
-          description: formData.description || "Enter the description",
+          ...config,
+          description: formData.description,
           organisation,
           createdFor,
           framework: orgFramework,
@@ -473,7 +464,7 @@ const WorkspacePage = () => {
           mimeType: 'application/vnd.ekstep.ecml-archive',
           contentType: isQuiz ? 'SelfAssess' : 'Resource',
           ...(isQuiz ? { primaryCategory: 'Course Assessment' } : {}),
-          description: formData.description || 'Enter description for Resource',
+          description: formData.description,
           organisation,
           createdFor,
           framework: orgFramework,
@@ -545,21 +536,24 @@ const WorkspacePage = () => {
     });
   };
 
-  const handleContentNameSubmit = async (name: string, extra?: { description?: string }) => {
+  const handleContentNameSubmit = async (name: string, extra?: { description?: string; isEvaluationCourse?: boolean }) => {
     setIsCreating(true);
     try {
       if (selectedOption && SIMPLE_COLLECTION_OPTIONS.includes(selectedOption)) {
         // Course / Learning Path creation: inline collection creation logic
         const { creator, createdBy, organisation, createdFor } = getCreatorMeta();
         const config = COLLECTION_CONTENT_CONFIG[selectedOption]!;
-        const { descriptionKey, ...apiConfig } = config;
         const targetFWIds: string[] = orgFramework ? [orgFramework] : [];
 
         const response = await contentService.contentCreate(name, {
           createdBy,
           creator,
-          ...apiConfig,
-          description: extra?.description || t(descriptionKey),
+          ...config,
+          ...(selectedOption === 'course' && extra?.isEvaluationCourse
+            ? { primaryCategory: 'Evaluation Course' }
+            : {}),
+          // Left out when empty: a placeholder saved here showed up as real text in the editor.
+          description: extra?.description,
           organisation,
           createdFor,
           targetFWIds,
