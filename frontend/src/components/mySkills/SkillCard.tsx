@@ -29,20 +29,21 @@ function evidenceName(ev: SkillEvidence): string | undefined {
 }
 
 /**
- * One evidence row, minus what the card header already says. The header shows the skill's source
- * and date, so a row repeats them only where they differ - which happens when several pieces of
- * evidence back one skill. A row with nothing else to show keeps its kind.
+ * One evidence row. A named course is just its name; anything else keeps its kind ("Assessment",
+ * "External certificate", "Learning path"), since the name alone doesn't say what it was. The card
+ * header shows the date, so a row repeats it only where it differs - which happens when several
+ * pieces of evidence back one skill.
  */
 function evidenceRow(
   ev: SkillEvidence,
-  entry: MySkillEntry,
+  gainedAt: number | undefined,
   locale: string,
 ): { kind?: SkillSourceKind; name?: string; date?: string } {
   const kind = toSourceKind(ev.sourceType);
   const name = evidenceName(ev);
   const date = formatShortDate(ev.occurredOn, locale);
-  const showDate = Boolean(date) && date !== formatShortDate(entry.gainedAt, locale);
-  const showKind = kind !== entry.source || (!name && !showDate && !ev.sourcePath);
+  const showDate = Boolean(date) && date !== formatShortDate(gainedAt, locale);
+  const showKind = !name || kind !== 'course';
   return { ...(showKind ? { kind } : {}), ...(name ? { name } : {}), ...(showDate ? { date } : {}) };
 }
 
@@ -75,7 +76,7 @@ function PathLinks({ heading, paths }: { heading: string; paths: SkillPathRef[] 
 export function SkillCard({ entry, label, isExpanded, onToggle }: SkillCardProps) {
   const { t, currentCode } = useAppI18n();
   const location = useLocation();
-  const { gained, source, gainedAt, evidence, paths } = entry;
+  const { gained, gainedAt, evidence, paths } = entry;
   const sourceLabel = (kind: string) => t(`mySkills.source.${kind}`);
   const shownEvidence = visibleEvidence(evidence);
 
@@ -112,12 +113,6 @@ export function SkillCard({ entry, label, isExpanded, onToggle }: SkillCardProps
             <span className={`text-xs font-medium ${gained ? 'text-sunbird-green-dark' : 'text-sunbird-gray-75'}`}>
               {gained ? t('mySkills.gained') : t('mySkills.pending')}
             </span>
-            {gained && source && (
-              <>
-                <Dot />
-                <span className="text-xs text-sunbird-gray-75">{sourceLabel(source)}</span>
-              </>
-            )}
             {gained && gainedAt !== undefined && (
               <>
                 <Dot />
@@ -150,7 +145,7 @@ export function SkillCard({ entry, label, isExpanded, onToggle }: SkillCardProps
                 ) : (
                   <ul className="flex flex-col gap-1.5">
                     {shownEvidence.map((ev) => {
-                      const row = evidenceRow(ev, entry, currentCode);
+                      const row = evidenceRow(ev, gainedAt, currentCode);
                       return (
                         <li key={ev.evidenceId} className="flex flex-col gap-0.5 text-xs">
                           <div className="flex flex-wrap items-center gap-x-2">

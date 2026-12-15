@@ -44,7 +44,7 @@ function pendingEntry(): MySkillEntry {
 }
 
 describe('SkillCard', () => {
-  it('shows the name, the group label, and gained with its source', () => {
+  it('shows the name, the group label, and gained - without a source label', () => {
     render(
       <MemoryRouter>
         <SkillCard entry={gainedEntry()} label={LABEL} isExpanded={false} onToggle={vi.fn()} />
@@ -53,7 +53,8 @@ describe('SkillCard', () => {
 
     expect(screen.getByText('Hand Hygiene')).toBeInTheDocument();
     expect(screen.getByText('Infection Prevention')).toBeInTheDocument();
-    expect(screen.getByTestId('skill-card-gained')).toHaveTextContent('mySkills.source.external');
+    expect(screen.getByTestId('skill-card-gained')).toHaveTextContent('mySkills.gained');
+    expect(screen.getByTestId('skill-card-gained')).not.toHaveTextContent('mySkills.source.external');
     expect(screen.queryByTestId('skill-evidence')).not.toBeInTheDocument();
   });
 
@@ -129,8 +130,8 @@ describe('SkillCard', () => {
     expect(screen.getByTestId('skill-evidence')).toHaveTextContent('ICU Final Assessment');
   });
 
-  // The header already says "Assessment · Oct 06": the row says only what it does not.
-  it('does not repeat the source or date the header already shows', () => {
+  // The header already says "Oct 06": the row doesn't repeat it, but keeps its kind.
+  it('does not repeat the date the header already shows, and keeps an assessment\'s kind', () => {
     const on = Date.UTC(2026, 9, 6);
     const entry = gainedEntry({
       source: 'assessment',
@@ -146,7 +147,7 @@ describe('SkillCard', () => {
     );
     const evidence = screen.getByTestId('skill-evidence');
     expect(evidence).toHaveTextContent('ICU Entry Assessment V3');
-    expect(evidence).not.toHaveTextContent('mySkills.source.assessment');
+    expect(evidence).toHaveTextContent('mySkills.source.assessment');
     expect(screen.getAllByText(new Date(on).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }))).toHaveLength(1);
   });
 
@@ -166,6 +167,19 @@ describe('SkillCard', () => {
     const evidence = screen.getByTestId('skill-evidence');
     expect(evidence).toHaveTextContent('mySkills.source.assessment');
     expect(evidence).toHaveTextContent(new Date(Date.UTC(2026, 9, 13)).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }));
+  });
+
+  it('shows a named course by its name alone', () => {
+    const entry = gainedEntry({
+      evidence: [{ evidenceId: 'e1', sourceType: 'COURSE', sourceId: 'do_c', sourceName: 'Demo: React Fundamentals', revoked: false }],
+    });
+    render(
+      <MemoryRouter>
+        <SkillCard entry={entry} label={LABEL} isExpanded onToggle={vi.fn()} />
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId('skill-evidence')).toHaveTextContent('Demo: React Fundamentals');
+    expect(screen.queryByText('mySkills.source.course')).not.toBeInTheDocument();
   });
 
   it('hides an unnamed content id', () => {
