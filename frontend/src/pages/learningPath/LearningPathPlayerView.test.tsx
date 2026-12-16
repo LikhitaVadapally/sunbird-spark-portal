@@ -218,6 +218,51 @@ describe('LearningPathPlayerView', () => {
     expect(onNavigateContent).toHaveBeenCalledWith('course_1', 'res_2');
   });
 
+  describe('across courses and levels', () => {
+    const course2: LPCourseNode = { ...course1, identifier: 'course_2', name: 'Next course', leafNodesCount: 1, leafIds: ['res_3'] };
+    const twoLevels = () =>
+      buildLp({
+        model: {
+          ...buildLp().model,
+          levels: [level1, { ...level1, identifier: 'level_2', index: 2, courses: [course2] }],
+        },
+        levelStatuses: ['completed', 'active'],
+      });
+    const renderAt = (courseId: string, contentId: string, onNavigateContent = vi.fn()) => {
+      mockContentData = { data: { content: { mimeType: 'video/mp4', identifier: contentId } } };
+      render(
+        <LearningPathPlayerView
+          lp={twoLevels()}
+          courseId={courseId}
+          contentId={contentId}
+          onBackToPath={vi.fn()}
+          onOpenLevel={vi.fn()}
+          onOpenPrior={vi.fn()}
+          onOpenOutcome={vi.fn()}
+          onNavigateContent={onNavigateContent}
+        />
+      );
+      return onNavigateContent;
+    };
+
+    it("Next on a course's last content opens the next level's first content", () => {
+      mockCollectionData = { hierarchyRoot: { identifier: 'course_1', mimeType: 'application/vnd.ekstep.content-collection', children: [{ identifier: 'res_1', mimeType: 'video/mp4' }, { identifier: 'res_2', mimeType: 'video/mp4' }] } };
+      const onNavigateContent = renderAt('course_1', 'res_2');
+
+      fireEvent.click(screen.getByText('learningPath.next'));
+      expect(onNavigateContent).toHaveBeenCalledWith('course_2', 'res_3');
+    });
+
+    it("Previous on a course's first content opens the previous course's last content", () => {
+      mockCollectionData = { hierarchyRoot: { identifier: 'course_2', mimeType: 'application/vnd.ekstep.content-collection', children: [{ identifier: 'res_3', mimeType: 'video/mp4' }] } };
+      const onNavigateContent = renderAt('course_2', 'res_3');
+
+      expect(screen.getByText('learningPath.next').closest('button')).toBeDisabled();
+      fireEvent.click(screen.getByText('learningPath.previous'));
+      expect(onNavigateContent).toHaveBeenCalledWith('course_1', 'res_2');
+    });
+  });
+
   // Regression: the QUML player's terminal QUML_SUMMARY event (used for the
   // prior/outcome assessment and any Question Set course) arrives via
   // onPlayerEvent, not onTelemetryEvent — without wiring it through

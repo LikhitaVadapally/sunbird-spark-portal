@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { alsoTaughtIn, indexPathNodes, withEvidenceSources } from './evidenceSources';
+import { alsoTaughtIn, indexPathNodes, visibleEvidence, withEvidenceSources } from './evidenceSources';
 import { getMostReinforcedSkills } from './mySkills';
 import type { EvidenceSource } from './evidenceSources';
 import type { MySkillEntry, SkillPathRef } from './mySkills';
 import type { HierarchyContentNode } from '../../types/collectionTypes';
+import type { SkillEvidence } from '../../types/skillServiceTypes';
 
 const ICU: SkillPathRef = { pathId: 'do_icu', contextId: 'b1', pathName: 'ICU Nurse Induction V3' };
 const OTHER: SkillPathRef = { pathId: 'do_other', pathName: 'Ward Basics' };
@@ -34,8 +35,15 @@ describe('indexPathNodes', () => {
   it('indexes every node, at any depth, with its name and the path', () => {
     const index = indexPathNodes(tree, ICU);
     expect(index.get('do_assess')).toEqual({ name: 'ICU Final Assessment', path: ICU });
-    expect(index.get('do_icu')).toEqual({ name: 'ICU Nurse Induction V3', path: ICU });
+    expect(index.get('do_icu')).toEqual({ name: 'ICU Nurse Induction V3', path: ICU, isContainer: true });
     expect(index.get('do_unnamed')).toEqual({ path: ICU });
+  });
+
+  it('marks the path and its levels as containers, and nothing below them', () => {
+    const index = indexPathNodes(tree, ICU);
+    expect(index.get('do_icu')?.isContainer).toBe(true);
+    expect(index.get('do_level')?.isContainer).toBe(true);
+    expect(index.get('do_assess')?.isContainer).toBeUndefined();
   });
 
   it('survives a node that contains itself', () => {
@@ -51,6 +59,12 @@ describe('withEvidenceSources', () => {
   it('names the source and the path it was earned in', () => {
     const [entry] = withEvidenceSources([gained('do_assess', [ICU])], sources);
     expect(entry?.evidence[0]).toEqual(expect.objectContaining({ sourceName: 'ICU Final Assessment', sourcePath: ICU }));
+    expect(entry?.evidence[0]?.fromContainer).toBeUndefined();
+  });
+
+  it('flags evidence whose source is one of the path\'s levels', () => {
+    const [entry] = withEvidenceSources([gained('do_level', [ICU])], sources);
+    expect(entry?.evidence[0]).toEqual(expect.objectContaining({ sourceName: 'Level 1', fromContainer: true }));
   });
 
   it('keeps every teaching path; "also taught in" drops the one it was earned in', () => {
@@ -77,5 +91,41 @@ describe('withEvidenceSources', () => {
     const [entry] = withEvidenceSources([gained('do_course', [])], named);
     expect(entry?.evidence[0]).toEqual(expect.objectContaining({ sourceName: 'usf skill test' }));
     expect(entry?.evidence[0]?.sourcePath).toBeUndefined();
+  });
+});
+
+describe('visibleEvidence', () => {
+  const row = (evidenceId: string, sourceId: string, sourcePath?: SkillPathRef): SkillEvidence => ({
+    evidenceId,
+    sourceType: 'COURSE',
+    sourceId,
+    revoked: false,
+    ...(sourcePath ? { sourcePath } : {}),
+  });
+
+  it("drops a path's own row when a course row was earned in the same path", () => {
+    const shown = visibleEvidence([row('path', 'do_icu', ICU), row('course', 'do_course', ICU)]);
+    expect(shown.map((e) => e.evidenceId)).toEqual(['course']);
+  });
+
+  it('drops a level row when a course row was earned in the same path', () => {
+    const level = { ...row('level', 'do_level', ICU), fromContainer: true };
+    const shown = visibleEvidence([row('course', 'do_course', ICU), level]);
+    expect(shown.map((e) => e.evidenceId)).toEqual(['course']);
+  });
+
+  it('keeps a level row when nothing else was earned in that path', () => {
+    const level = { ...row('level', 'do_level', ICU), fromContainer: true };
+    expect(visibleEvidence([level]).map((e) => e.evidenceId)).toEqual(['level']);
+  });
+
+  it("keeps a path's own row when nothing else was earned in that path", () => {
+    const shown = visibleEvidence([row('path', 'do_icu', ICU), row('course', 'do_course', OTHER)]);
+    expect(shown.map((e) => e.evidenceId)).toEqual(['path', 'course']);
+  });
+
+  it('leaves rows outside any path alone', () => {
+    const shown = visibleEvidence([row('cert', 'nrp-42'), row('course', 'do_course')]);
+    expect(shown.map((e) => e.evidenceId)).toEqual(['cert', 'course']);
   });
 });

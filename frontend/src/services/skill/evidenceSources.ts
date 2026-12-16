@@ -1,10 +1,13 @@
 import type { HierarchyContentNode } from '../../types/collectionTypes';
 import type { MySkillEntry, SkillPathRef } from './mySkills';
+import type { SkillEvidence } from '../../types/skillServiceTypes';
 
 /** What an evidence `sourceId` points at: its name, and the enrolled path it sits in, if any. */
 export interface EvidenceSource {
   name?: string;
   path?: SkillPathRef;
+  /** The path itself or one of its levels - a wrapper around courses, not something learned. */
+  isContainer?: boolean;
 }
 
 /**
@@ -12,15 +15,20 @@ export interface EvidenceSource {
  *
  * An assessment inside a path is never enrolled in directly, so the path's hierarchy is the only
  * place its name is known. A node seen twice is walked once, which also guards a cyclic hierarchy.
+ * The root and its direct children (the levels, as `parseLearningPath` reads them) are containers.
  */
 export function indexPathNodes(root: HierarchyContentNode, path: SkillPathRef): Map<string, EvidenceSource> {
   const index = new Map<string, EvidenceSource>();
-  const walk = (node: HierarchyContentNode) => {
+  const walk = (node: HierarchyContentNode, depth: number) => {
     if (!node.identifier || index.has(node.identifier)) return;
-    index.set(node.identifier, { ...(node.name ? { name: node.name } : {}), path });
-    (node.children ?? []).forEach(walk);
+    index.set(node.identifier, {
+      ...(node.name ? { name: node.name } : {}),
+      path,
+      ...(depth <= 1 ? { isContainer: true } : {}),
+    });
+    (node.children ?? []).forEach((child) => walk(child, depth + 1));
   };
-  walk(root);
+  walk(root, 0);
   return index;
 }
 
@@ -42,10 +50,26 @@ export function withEvidenceSources(
         ...e,
         ...(source.name ? { sourceName: source.name } : {}),
         ...(source.path ? { sourcePath: source.path } : {}),
+        ...(source.isContainer ? { fromContainer: true } : {}),
       };
     });
     return { ...entry, evidence };
   });
+}
+
+/**
+ * The evidence rows worth showing. Finishing a path, a level and a course inside it each leave a
+ * row, and the course row already names the path ("<course> in <path>") - so rows for the path
+ * itself or one of its levels are dropped when a course/assessment row was earned in the same path.
+ * Such a row that stands alone stays, so a skill gained only by finishing the path or a level still
+ * shows its proof.
+ */
+export function visibleEvidence(evidence: SkillEvidence[]): SkillEvidence[] {
+  const isContainerRow = (e: SkillEvidence) => e.fromContainer === true || e.sourcePath?.pathId === e.sourceId;
+  const pathsWithOtherRows = new Set(
+    evidence.filter((e) => e.sourcePath && !isContainerRow(e)).map((e) => e.sourcePath?.pathId)
+  );
+  return evidence.filter((e) => !(isContainerRow(e) && pathsWithOtherRows.has(e.sourcePath?.pathId)));
 }
 
 /** The enrolled paths that teach a gained skill, other than the one(s) it was earned in. */

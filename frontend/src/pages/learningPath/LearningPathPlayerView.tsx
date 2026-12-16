@@ -7,6 +7,7 @@ import { useContentView } from '@/hooks/useContentView';
 import { useAutoAdvanceContent } from '@/hooks/useAutoAdvanceContent';
 import { getLeafContentIdsFromHierarchy } from '@/services/collection/hierarchyTree';
 import { computeCourseProgress } from '@/services/learningPath/learningPathProgress';
+import { getPathNeighbours } from '@/services/learningPath/pathNavigation';
 import { normalizeQumlPlayerEvent } from '@/services/players/playerEventNormalizer';
 import { LearningPathPlayerCard } from '@/components/learningPath/LearningPathPlayerCard';
 import { LearningPathRail } from '@/components/learningPath/LearningPathRail';
@@ -35,8 +36,8 @@ interface LearningPathPlayerViewProps {
  * The Learning Path's own player screen (design's `bPlayer`) - a lesson pane
  * with Previous/Next plus the Learning Path rail. Access is governed by the
  * Learning Path enrolment (not the inner course's own enrolment/state), and
- * there is no Units/Lessons sidebar - Previous/Next step through the current
- * course's own leaves only.
+ * there is no Units/Lessons sidebar - Previous/Next step through the whole
+ * path in reading order (see `getPathNeighbours`).
  */
 export function LearningPathPlayerView({
   lp,
@@ -58,6 +59,10 @@ export function LearningPathPlayerView({
     [courseData]
   );
   const currentIndex = leafIds.indexOf(contentId);
+  const { previous, next } = useMemo(
+    () => getPathNeighbours(model, levelStatuses, courseId, contentId, leafIds),
+    [model, levelStatuses, courseId, contentId, leafIds]
+  );
 
   // Content read + its enrichments (transcripts), merged before the player sees it - same as CollectionDetailPage.
   const { content: selectedContentData, isLoading: contentIsLoading, error: contentError } = useContentWithEnrichments(contentId);
@@ -184,15 +189,13 @@ export function LearningPathPlayerView({
         title={course?.name ?? ''}
         crumb={crumb}
         isCompleted={currentContentStatus === 2}
-        hasPrevious={currentIndex > 0}
-        hasNext={currentIndex >= 0 && currentIndex < leafIds.length - 1}
+        hasPrevious={!!previous}
+        hasNext={!!next}
         onPrevious={() => {
-          const prev = leafIds[currentIndex - 1];
-          if (prev) onNavigateContent(courseId, prev);
+          if (previous) onNavigateContent(previous.courseId, previous.contentId);
         }}
         onNext={() => {
-          const next = leafIds[currentIndex + 1];
-          if (next) onNavigateContent(courseId, next);
+          if (next) onNavigateContent(next.courseId, next.contentId);
         }}
         playerIsLoading={playerIsLoading}
         playerError={playerError ?? null}
