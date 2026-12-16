@@ -24,7 +24,7 @@
   "license": "MIT",
   "dependencies": {
     "@babel/runtime": "^8.0.0",
-    "@project-sunbird/collection-editor-react": "1.0.17",
+    "@project-sunbird/collection-editor-react": "1.0.18",
     "@project-sunbird/generic-editor-v2": "2.0.9",
     "@project-sunbird/sunbird-epub-player-web-component": "^2.0.0",
     "@project-sunbird/sunbird-pdf-player-web-component": "^2.0.0",
