@@ -182,6 +182,7 @@ export function LearningPathRail({
                           activeContentId={activeContentId ?? null}
                           isEnrolled={isEnrolled}
                           isOptional={courseProgress.optional}
+                          isLocked={!courseProgress.open}
                           skillName={skillName}
                           stateOf={stateOf}
                         />

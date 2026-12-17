@@ -1,4 +1,4 @@
-import type { LearningPathModel, LevelStatusKey } from '@/types/learningPathTypes';
+import type { LearningPathModel, LPCourseNode } from '@/types/learningPathTypes';
 
 export interface PathLeaf {
   courseId: string;
@@ -14,24 +14,21 @@ export interface PathNeighbours {
  * The Previous/Next targets for the learning path player. Steps through every level's courses in
  * reading order, so the buttons carry on across course and level boundaries until the last level's
  * last course's last content. Courses the learner already holds the skills for are included: the
- * learner chose to click, so they can revisit them. Never steps into a locked level.
+ * learner chose to click, so they can revisit them. Never steps into a locked course.
  *
  * Content outside the levels (prior/outcome assessments) steps within its own course only.
  */
 export function getPathNeighbours(
   model: LearningPathModel,
-  levelStatuses: LevelStatusKey[],
+  isCourseOpen: (course: LPCourseNode) => boolean,
   courseId: string,
   contentId: string,
   courseLeafIds: string[]
 ): PathNeighbours {
-  const leaves = model.levels.flatMap((level, i) =>
-    levelStatuses[i] === 'locked'
-      ? []
-      : level.courses.flatMap((course) =>
-          course.leafIds.map((leaf) => ({ courseId: course.identifier, contentId: leaf }))
-        )
-  );
+  const leaves = model.levels
+    .flatMap((level) => level.courses)
+    .filter(isCourseOpen)
+    .flatMap((course) => course.leafIds.map((leaf) => ({ courseId: course.identifier, contentId: leaf })));
 
   const at = leaves.findIndex((l) => l.courseId === courseId && l.contentId === contentId);
   if (at >= 0) return { previous: leaves[at - 1], next: leaves[at + 1] };

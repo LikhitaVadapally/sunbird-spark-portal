@@ -60,8 +60,15 @@ export function LearningPathPlayerView({
   );
   const currentIndex = leafIds.indexOf(contentId);
   const { previous, next } = useMemo(
-    () => getPathNeighbours(model, levelStatuses, courseId, contentId, leafIds),
-    [model, levelStatuses, courseId, contentId, leafIds]
+    () =>
+      getPathNeighbours(
+        model,
+        (c) => computeCourseProgress(c, summaryByCollectionId, pathSummary).open,
+        courseId,
+        contentId,
+        leafIds
+      ),
+    [model, summaryByCollectionId, pathSummary, courseId, contentId, leafIds]
   );
 
   // Content read + its enrichments (transcripts), merged before the player sees it - same as CollectionDetailPage.
@@ -113,17 +120,20 @@ export function LearningPathPlayerView({
   const pathLeaves = useMemo(
     () =>
       model.levels.flatMap((level) =>
-        level.courses.flatMap((course) =>
-          computeCourseProgress(course, summaryByCollectionId, pathSummary).optional
+        level.courses.flatMap((course) => {
+          const { optional, open } = computeCourseProgress(course, summaryByCollectionId, pathSummary);
+          return optional
             ? []
-            : course.leafIds.map((leaf) => ({ courseId: course.identifier, contentId: leaf }))
-        )
+            : course.leafIds.map((leaf) => ({ courseId: course.identifier, contentId: leaf, open }));
+        })
       ),
     [model, summaryByCollectionId, pathSummary]
   );
   const nextInPath = useMemo(() => {
     const at = pathLeaves.findIndex((l) => l.contentId === contentId && l.courseId === courseId);
-    return at >= 0 ? pathLeaves[at + 1] : undefined;
+    const following = at >= 0 ? pathLeaves[at + 1] : undefined;
+    // Undefined while the next course is still locked; the advance then waits for it to open.
+    return following?.open ? following : undefined;
   }, [pathLeaves, contentId, courseId]);
 
   useAutoAdvanceContent({

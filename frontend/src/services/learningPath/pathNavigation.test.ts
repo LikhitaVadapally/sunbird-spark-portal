@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { getPathNeighbours } from './pathNavigation';
-import type { LearningPathModel, LPCourseNode, LevelStatusKey } from '@/types/learningPathTypes';
+import type { LearningPathModel, LPCourseNode } from '@/types/learningPathTypes';
 
 const course = (identifier: string, leafIds: string[]): LPCourseNode => ({
   identifier,
@@ -27,7 +27,7 @@ const model: LearningPathModel = {
   leafTotal: 5,
 };
 
-const open: LevelStatusKey[] = ['completed', 'active'];
+const open = () => true;
 
 describe('getPathNeighbours', () => {
   it('steps within a course', () => {
@@ -53,13 +53,8 @@ describe('getPathNeighbours', () => {
     expect(getPathNeighbours(model, open, 'c3', 'e', ['d', 'e']).next).toBeUndefined();
   });
 
-  it('includes waived and credited levels', () => {
-    const statuses: LevelStatusKey[] = ['waived', 'credited'];
-    expect(getPathNeighbours(model, statuses, 'c2', 'c', ['c']).next).toEqual({ courseId: 'c3', contentId: 'd' });
-  });
-
-  it('never steps into a locked level', () => {
-    expect(getPathNeighbours(model, ['active', 'locked'], 'c2', 'c', ['c']).next).toBeUndefined();
+  it('never steps into a locked course', () => {
+    expect(getPathNeighbours(model, (c) => c.identifier !== 'c3', 'c2', 'c', ['c']).next).toBeUndefined();
   });
 
   it('steps within an assessment that sits outside the levels', () => {

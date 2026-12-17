@@ -285,7 +285,6 @@ describe('LearningPathPage', () => {
     mockLpData = buildLp({ outcomeState: { progress: null, unlocked: true } });
     renderAt('/learning-path/lp_1/batch/batch_1/outcome');
     expect(screen.getByText('Outcome check')).toBeInTheDocument();
-    expect(screen.queryByText('learningPath.skipAndStartLevel1')).not.toBeInTheDocument();
   });
 
   // A hand-typed /outcome URL must not show a gate the learner cannot use yet -
@@ -363,6 +362,28 @@ describe('LearningPathPage', () => {
     mockLpData = buildLp();
     renderAt('/learning-path/lp_1/course/course_1/content/res_1');
     expect(screen.getByTestId('lp-player-view')).toHaveTextContent('course_1/res_1');
+  });
+
+  it('sends an enrolled learner back to the path when the URL points at a locked course', () => {
+    mockLpData = buildLp({ enrollment: { ...buildLp().enrollment, isEnrolled: true } });
+    renderAt('/learning-path/lp_1/batch/batch_1/course/course_1/content/res_1');
+    expect(screen.queryByTestId('lp-player-view')).not.toBeInTheDocument();
+    expect(screen.getByText('Data Foundations')).toBeInTheDocument();
+  });
+
+  it('opens the course once the learner is enrolled in it', () => {
+    mockLpData = buildLp({
+      enrollment: { ...buildLp().enrollment, isEnrolled: true },
+      summaryByCollectionId: new Map([['course_1', { collectionId: 'course_1' }]]),
+    });
+    renderAt('/learning-path/lp_1/batch/batch_1/course/course_1/content/res_1');
+    expect(screen.getByTestId('lp-player-view')).toHaveTextContent('course_1/res_1');
+  });
+
+  it('never locks the prior assessment for an enrolled learner', () => {
+    mockLpData = buildLp({ enrollment: { ...buildLp().enrollment, isEnrolled: true } });
+    renderAt(`/learning-path/lp_1/course/${priorCourse.identifier}/content/q_1`);
+    expect(screen.getByTestId('lp-player-view')).toBeInTheDocument();
   });
 
   it('shows a loader while the hierarchy/summary are still loading', () => {

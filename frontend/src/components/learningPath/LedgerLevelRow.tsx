@@ -94,7 +94,7 @@ export function LedgerLevelRow({
                   onOpen={() => onOpenCourse(course.identifier, course.leafIds[0] ?? '')}
                   isEnrolled={isEnrolled}
                   isOptional={courseProgress.optional}
-                  isLocked={isLocked}
+                  isLocked={!courseProgress.open}
                   stateOf={stateOf}
                   skillName={skillName}
                 />

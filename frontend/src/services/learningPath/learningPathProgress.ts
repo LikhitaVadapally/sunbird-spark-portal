@@ -2,7 +2,6 @@ import type { ViewerSummaryRecord } from '../../types/viewerServiceTypes';
 import type {
   AssessmentScore,
   LearningPathModel,
-  LearningPathPolicy,
   LevelProgressInfo,
   LevelStatusKey,
   LPCourseNode,
@@ -65,7 +64,7 @@ export function computeCourseProgress(
   course: LPCourseNode,
   summaryByCollectionId: Map<string, ViewerSummaryRecord>,
   pathSummary?: ViewerSummaryRecord
-): ProgressInfo & { status: 'completed' | 'active' | 'notStarted'; optional: boolean } {
+): ProgressInfo & { status: 'completed' | 'active' | 'notStarted'; optional: boolean; open: boolean } {
   const total = course.leafIds.length || course.leafNodesCount || 0;
   const courseRecord = summaryByCollectionId.get(course.identifier);
   const contentStatus = getCourseContentStatus(course, summaryByCollectionId, pathSummary);
@@ -91,7 +90,43 @@ export function computeCourseProgress(
   const optionalNodes = getOptionalNodeIds(pathSummary, summaryByCollectionId);
   const optional = optionalNodes.has(course.identifier) || (total > 0 && course.leafIds.every((id) => optionalNodes.has(id)));
 
-  return { pct, completed, total, status, optional };
+  // The service unlocks a course by enrolling the learner in it (`summaryByCollectionId` only holds
+  // this path's own enrolments). Optional courses stay open even without one - a level skipped as a
+  // whole is never enrolled - and a finished course can always be revisited.
+  const open = optional || status === 'completed' || summaryByCollectionId.has(course.identifier);
+
+  return { pct, completed, total, status, optional, open };
+}
+
+/** Every course after the prior assessment, in reading order: the levels' courses, then the outcome. */
+function coursesAfterPrior(model: LearningPathModel): LPCourseNode[] {
+  return [
+    ...model.levels.flatMap((level) => level.courses),
+    ...(model.outcomeAssessment ? [model.outcomeAssessment] : []),
+  ];
+}
+
+/** True for a course of this path the learner may not play yet. The prior assessment is never locked. */
+export function isCourseLocked(
+  model: LearningPathModel,
+  courseId: string,
+  summaryByCollectionId: Map<string, ViewerSummaryRecord>,
+  pathSummary?: ViewerSummaryRecord
+): boolean {
+  const course = coursesAfterPrior(model).find((c) => c.identifier === courseId);
+  return !!course && !computeCourseProgress(course, summaryByCollectionId, pathSummary).open;
+}
+
+/** True when required courses remain but none is open, i.e. the next enrolment has not arrived yet. */
+export function isAwaitingNextCourse(
+  model: LearningPathModel,
+  summaryByCollectionId: Map<string, ViewerSummaryRecord>,
+  pathSummary?: ViewerSummaryRecord
+): boolean {
+  const remaining = coursesAfterPrior(model)
+    .map((course) => computeCourseProgress(course, summaryByCollectionId, pathSummary))
+    .filter((p) => !p.optional && p.status !== 'completed');
+  return remaining.length > 0 && !remaining.some((p) => p.open);
 }
 
 /**
@@ -153,29 +188,17 @@ export function pathCompletionPct(pathSummary: ViewerSummaryRecord, leafTotal: n
 }
 
 /**
- * Derives each content Level's display status from its progress and the path's policy.
- *  - Unenrolled — every Level is locked, regardless of policy. Without this, an
- *    unauthenticated/unenrolled visitor on a `Diagnostic`/`PriorLearning` path
- *    with no prior assessment saw every Level as `notStarted` (openable) rather
- *    than locked - see bug: unenrolled learner able to reach Level content.
- *  - `Fixed`         — sequential: a Level unlocks once the previous one is 100%.
- *  - `Diagnostic` / `PriorLearning` — every Level is locked until the prior assessment is complete;
- *    after that, everything opens.
- *  - A waiver entry (when one exists) always wins over the derived state.
- *
- * Per the design doc, this unlock gate is COMPLETION-based only — merely
- * submitting the prior assessment (any score) unlocks the next level. The
- * 70%-pass threshold applies to the OUTCOME assessment (see
- * `isOutcomeUnlocked`), not to prior-level unlocking; a below-threshold score
- * on the prior assessment does not block progression. Waivers/credit-by-exam
- * are a server-side decision (see `useLevelWaivers`) — this function only
- * reflects a waiver already granted, it never grants one.
+ * Derives each content Level's display status. The service decides what opens next, under every
+ * policy, by enrolling the learner course by course; a Level is locked until one of its courses is open
+ * (see `computeCourseProgress`'s `open` flag).
+ *  - Unenrolled in the path - every Level is locked.
+ *  - A waiver entry (when one exists) always wins over the derived state. Waivers are a server-side
+ *    decision (see `useLevelWaivers`); this function only reflects one already granted.
  */
 export function deriveLevelStatuses(
   model: LearningPathModel,
-  policy: LearningPathPolicy,
   progressList: LevelProgressInfo[],
-  priorDone: boolean,
+  levelOpen: boolean[],
   waivers: Record<string, WaiverInfo> = {},
   isEnrolled = true
 ): LevelStatusKey[] {
@@ -188,22 +211,13 @@ export function deriveLevelStatuses(
     const prog = progressList[i];
     if (!prog) return 'locked';
     if (prog.pct >= 100) return 'completed';
-
-    if (policy === 'Fixed') {
-      if (i === 0) return prog.pct > 0 ? 'active' : 'notStarted';
-      const prevComplete = (progressList[i - 1]?.pct ?? 0) >= 100;
-      if (!prevComplete) return 'locked';
-      return prog.pct > 0 ? 'active' : 'notStarted';
-    }
-
-    // Diagnostic / PriorLearning
-    if (!priorDone) return 'locked';
+    if (!levelOpen[i]) return 'locked';
     return prog.pct > 0 ? 'active' : 'notStarted';
   });
 }
 
 /**
- * The outcome assessment unlocks only once every content Level is complete -
+ * True once every content Level is complete (gates the certificate) -
  * a Level counts as satisfied at `pct >= 100` OR when its derived status is a
  * skill-gaining one (`SKILL_GAINING_STATUSES` - completed/waived/credited).
  * The second check is what makes a Level waived wholesale by a prior

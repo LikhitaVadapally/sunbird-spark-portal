@@ -26,7 +26,7 @@ describe('LevelStatusBadge', () => {
   it.each<[LevelStatusKey, string]>([
     ['completed', 'learningPath.statusCompleted'],
     ['locked', 'learningPath.statusLocked'],
-    ['waived', 'learningPath.statusWaived'],
+    ['waived', 'learningPath.optional'],
     ['credited', 'learningPath.statusCredited'],
     ['creditedPending', 'learningPath.statusCreditedPending'],
   ])('renders the expected label for status "%s"', (status, expectedLabel) => {

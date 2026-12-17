@@ -220,19 +220,20 @@ describe('LearningPathPlayerView', () => {
 
   describe('across courses and levels', () => {
     const course2: LPCourseNode = { ...course1, identifier: 'course_2', name: 'Next course', leafNodesCount: 1, leafIds: ['res_3'] };
-    const twoLevels = () =>
+    const twoLevels = (enrolled: string[]) =>
       buildLp({
+        summaryByCollectionId: new Map(enrolled.map((id) => [id, { collectionId: id }])),
         model: {
           ...buildLp().model,
           levels: [level1, { ...level1, identifier: 'level_2', index: 2, courses: [course2] }],
         },
         levelStatuses: ['completed', 'active'],
       });
-    const renderAt = (courseId: string, contentId: string, onNavigateContent = vi.fn()) => {
+    const renderAt = (courseId: string, contentId: string, onNavigateContent = vi.fn(), enrolled = ['course_1', 'course_2']) => {
       mockContentData = { data: { content: { mimeType: 'video/mp4', identifier: contentId } } };
       render(
         <LearningPathPlayerView
-          lp={twoLevels()}
+          lp={twoLevels(enrolled)}
           courseId={courseId}
           contentId={contentId}
           onBackToPath={vi.fn()}
@@ -251,6 +252,12 @@ describe('LearningPathPlayerView', () => {
 
       fireEvent.click(screen.getByText('learningPath.next'));
       expect(onNavigateContent).toHaveBeenCalledWith('course_2', 'res_3');
+    });
+
+    it('does not offer Next into a course that is still locked', () => {
+      mockCollectionData = { hierarchyRoot: { identifier: 'course_1', mimeType: 'application/vnd.ekstep.content-collection', children: [{ identifier: 'res_1', mimeType: 'video/mp4' }, { identifier: 'res_2', mimeType: 'video/mp4' }] } };
+      renderAt('course_1', 'res_2', vi.fn(), ['course_1']);
+      expect(screen.getByText('learningPath.next').closest('button')).toBeDisabled();
     });
 
     it("Previous on a course's first content opens the previous course's last content", () => {

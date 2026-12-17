@@ -38,6 +38,7 @@ vi.mock('./useCollection', () => ({
 
 vi.mock('./useViewerSummary', () => ({
   useViewerSummary: () => ({ data: mockSummaryRecords, isLoading: false }),
+  useInvalidateViewerSummary: () => vi.fn(),
 }));
 
 vi.mock('./useAuthInfo', () => ({

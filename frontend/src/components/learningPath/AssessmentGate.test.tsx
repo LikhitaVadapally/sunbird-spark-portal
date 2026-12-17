@@ -28,7 +28,6 @@ describe('AssessmentGate', () => {
           allSkills={['Python Programming']}
           onStart={vi.fn()}
           onBack={vi.fn()}
-          onSkip={vi.fn()}
         />,
       );
       expect(screen.getByText('learningPath.priorAssessmentSub')).toBeInTheDocument();
@@ -36,51 +35,27 @@ describe('AssessmentGate', () => {
       expect(screen.getByText('learningPath.policyNoteStrict')).toBeInTheDocument();
     });
 
-    it('shows Skip only when the policy is Fixed', () => {
-      const { rerender } = render(
-        <AssessmentGate
-          variant="prior"
-          assessment={assessment}
-          policy="Fixed"
-          allSkills={[]}
-          onStart={vi.fn()}
-          onBack={vi.fn()}
-          onSkip={vi.fn()}
-        />,
-      );
-      expect(screen.getByText('learningPath.skipAndStartLevel1')).toBeInTheDocument();
-
-      rerender(
-        <AssessmentGate
-          variant="prior"
-          assessment={assessment}
-          policy="Diagnostic"
-          allSkills={[]}
-          onStart={vi.fn()}
-          onBack={vi.fn()}
-          onSkip={vi.fn()}
-        />,
-      );
-      expect(screen.queryByText('learningPath.skipAndStartLevel1')).not.toBeInTheDocument();
-    });
-
-    it('does not show Skip when no onSkip handler is provided even if the policy is Fixed', () => {
-      render(
-        <AssessmentGate
-          variant="prior"
-          assessment={assessment}
-          policy="Fixed"
-          allSkills={[]}
-          onStart={vi.fn()}
-          onBack={vi.fn()}
-        />,
-      );
-      expect(screen.queryByText('learningPath.skipAndStartLevel1')).not.toBeInTheDocument();
+    // The first course stays locked until the prior assessment is done, so there is nothing to skip to.
+    it('offers only Start and Back, under every policy', () => {
+      for (const policy of ['Fixed', 'Diagnostic', 'PriorLearning'] as const) {
+        const { unmount } = render(
+          <AssessmentGate
+            variant="prior"
+            assessment={assessment}
+            policy={policy}
+            allSkills={[]}
+            onStart={vi.fn()}
+            onBack={vi.fn()}
+          />,
+        );
+        expect(screen.getAllByRole('button')).toHaveLength(2);
+        unmount();
+      }
     });
   });
 
   describe('variant="outcome"', () => {
-    it('shows the outcome sub-label and note, never a Skip button', () => {
+    it('shows the outcome sub-label and note', () => {
       render(
         <AssessmentGate
           variant="outcome"
@@ -93,24 +68,6 @@ describe('AssessmentGate', () => {
       expect(screen.getByText('learningPath.outcomeAssessmentSub')).toBeInTheDocument();
       expect(screen.getByText('learningPath.beforeTheFinalAssessment')).toBeInTheDocument();
       expect(screen.getByText('learningPath.outcomeAssessmentNote')).toBeInTheDocument();
-      expect(screen.queryByText('learningPath.skipAndStartLevel1')).not.toBeInTheDocument();
-    });
-
-    // Even if a caller mistakenly passed policy + onSkip for an outcome gate, it must
-    // never offer to skip the path's own completion gate.
-    it('ignores policy/onSkip for the outcome variant', () => {
-      render(
-        <AssessmentGate
-          variant="outcome"
-          assessment={assessment}
-          policy="Fixed"
-          allSkills={[]}
-          onStart={vi.fn()}
-          onBack={vi.fn()}
-          onSkip={vi.fn()}
-        />,
-      );
-      expect(screen.queryByText('learningPath.skipAndStartLevel1')).not.toBeInTheDocument();
     });
   });
 

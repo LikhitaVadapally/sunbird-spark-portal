@@ -88,6 +88,7 @@ export function LevelDetailView({
                 onOpen={() => onOpenCourse(course.identifier, course.leafIds[0] ?? '')}
                 isEnrolled={isEnrolled}
                 isOptional={courseProgress.optional}
+                isLocked={!courseProgress.open}
                 stateOf={stateOf}
                 skillName={skillName}
               />

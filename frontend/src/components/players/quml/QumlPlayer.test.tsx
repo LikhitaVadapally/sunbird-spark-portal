@@ -232,4 +232,35 @@ describe('QumlPlayer', () => {
 
     expect(onTelemetryEvent).toHaveBeenCalledWith({ eid: 'INTERACT', data: {} });
   });
+
+  // Regression: submitting marks the content completed, which gives the parent a new callback. The
+  // player used to be rebuilt at question 1 instead of showing the score.
+  it('keeps the same player when the callbacks change, and calls the latest ones', async () => {
+    let playerHandler: ((event: any) => void) | undefined;
+    let telemetryHandler: ((event: any) => void) | undefined;
+    vi.mocked(qumlPlayerService.attachEventListeners).mockImplementation((_element, onPlayer, onTelemetry) => {
+      playerHandler = onPlayer;
+      telemetryHandler = onTelemetry;
+    });
+    const first = vi.fn();
+    const latestPlayer = vi.fn();
+    const latestTelemetry = vi.fn();
+
+    const { rerender } = render(
+      <QumlPlayer metadata={mockMetadata} onPlayerEvent={first} onTelemetryEvent={first} />
+    );
+    await waitFor(() => expect(playerHandler).toBeDefined());
+
+    // The previous test's unmount is counted after its mocks were cleared, so start from zero here.
+    vi.mocked(qumlPlayerService.removeEventListeners).mockClear();
+    rerender(<QumlPlayer metadata={mockMetadata} onPlayerEvent={latestPlayer} onTelemetryEvent={latestTelemetry} />);
+    playerHandler?.({ type: 'SCORE' });
+    telemetryHandler?.({ eid: 'END' });
+
+    expect(qumlPlayerService.createConfig).toHaveBeenCalledTimes(1);
+    expect(qumlPlayerService.removeEventListeners).not.toHaveBeenCalled();
+    expect(latestPlayer).toHaveBeenCalledTimes(1);
+    expect(latestTelemetry).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
 });

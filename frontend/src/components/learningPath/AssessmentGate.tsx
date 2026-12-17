@@ -10,26 +10,24 @@ const NOTE_KEY: Record<LearningPathPolicy, string> = {
 };
 
 interface AssessmentGateProps {
-  /** Which assessment this gate is for - drives copy, and whether Skip is offered at all. */
+  /** Which assessment this gate is for - drives copy. */
   variant: 'prior' | 'outcome';
   assessment: LPCourseNode;
-  /** Only meaningful for `variant="prior"` - the outcome assessment is never skippable. */
+  /** Only meaningful for `variant="prior"` - picks the policy note. */
   policy?: LearningPathPolicy;
   allSkills: string[];
   /** Best score across attempts, plus the attempt count when it is known. */
   bestScore?: LPAssessmentInfo | null;
   onStart: () => void;
-  onSkip?: () => void;
   /** Mirrors LevelDetailView's "← Back to path" link - both gates are sub-screens of the path. */
   onBack: () => void;
 }
 
 /**
  * Pre-assessment gate screen (design's `bPrior`): stats, scoped skills, Start
- * (/ Skip, prior only) CTAs, policy note. Shared by the Prior and Outcome
- * assessments - they differ only in copy and in whether Skip exists at all
- * (an outcome assessment is the path's own completion gate, so skipping it
- * makes no sense).
+ * CTA, policy note. Shared by the Prior and Outcome assessments - they differ
+ * only in copy. Neither can be skipped: the first course stays locked until a
+ * path's prior assessment is done.
  */
 export function AssessmentGate({
   variant,
@@ -38,12 +36,10 @@ export function AssessmentGate({
   allSkills,
   bestScore,
   onStart,
-  onSkip,
   onBack,
 }: AssessmentGateProps) {
   const { t } = useAppI18n();
   const isPrior = variant === 'prior';
-  const canSkip = isPrior && policy === 'Fixed' && Boolean(onSkip);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_21.25rem] lg:items-start">
@@ -105,13 +101,6 @@ export function AssessmentGate({
         <Button size="lg" className="w-full" onClick={onStart}>
           {t('learningPath.startAssessment')}
         </Button>
-        {canSkip && (
-          <div className="mt-2.5">
-            <Button variant="outline" className="w-full" onClick={onSkip}>
-              {t('learningPath.skipAndStartLevel1')}
-            </Button>
-          </div>
-        )}
       </div>
     </div>
   );

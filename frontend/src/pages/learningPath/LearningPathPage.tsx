@@ -12,6 +12,7 @@ import { LearningPathOverview } from './LearningPathOverview';
 import { LearningPathPlayerView } from './LearningPathPlayerView';
 import { LearningPathStatusView } from './LearningPathStatusView';
 import { useStoredAssessmentScores } from '@/hooks/useAssessmentScores';
+import { isCourseLocked } from '@/services/learningPath/learningPathProgress';
 import { mergeAssessmentSources, resolveAssessmentInfo } from '@/services/learningPath/learningPathAssessment';
 import type { ScoreRow } from '@/components/learningPath/ScoreRows';
 
@@ -80,6 +81,10 @@ const LearningPathPage = () => {
   }
 
   if (courseId && contentId) {
+    // The rows don't link to a locked course, but a saved or hand-typed URL still could.
+    if (enrollment.isEnrolled && isCourseLocked(model, courseId, lp.summaryByCollectionId, pathSummary)) {
+      return <Navigate to={basePath} replace />;
+    }
     return (
       <LearningPathPlayerView
         lp={lp}
@@ -111,7 +116,6 @@ const LearningPathPage = () => {
           allSkills={model.allSkills}
           bestScore={getPriorScore()}
           onStart={() => openCourse(model.priorAssessment!.identifier, model.priorAssessment!.leafIds[0] ?? '')}
-          onSkip={goOverview}
           onBack={goOverview}
         />
       </div>

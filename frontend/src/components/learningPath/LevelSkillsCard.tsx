@@ -10,7 +10,7 @@ interface LevelSkillsCardProps {
 }
 
 const DOT: Record<PathSkill['state'], string> = {
-  held: 'bg-sunbird-green',
+  held: 'bg-sunbird-success-message',
   pending: 'bg-sunbird-gray-e5',
 };
 
@@ -52,7 +52,7 @@ export function LevelSkillsCard({ codes, stateOf, name }: LevelSkillsCardProps) 
               </span>
               <span
                 className={`shrink-0 text-[0.6875rem] ${
-                  s?.state === 'held' ? 'text-sunbird-green' : 'text-sunbird-gray-75'
+                  s?.state === 'held' ? 'text-sunbird-green-dark' : 'text-sunbird-gray-75'
                 }`}
               >
                 {label(s)}

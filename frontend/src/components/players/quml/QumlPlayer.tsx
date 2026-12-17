@@ -36,22 +36,24 @@ const QumlPlayer: React.FC<QumlPlayerProps> = ({
     [mode, cdata, contextRollup, objectRollup]
   );
 
-  // Memoize event handlers
-  const handlePlayerEvent = useCallback(
-    (event: QumlPlayerEvent) => {
-      console.log('[QumlPlayer] Player event:', event);
-      onPlayerEvent?.(event);
-    },
-    [onPlayerEvent]
-  );
+  // The callbacks change identity when the learner's progress changes, e.g. on submit. Reading them
+  // through refs keeps that from re-running the init effect, which would reset the player to question 1.
+  const onPlayerEventRef = useRef(onPlayerEvent);
+  const onTelemetryEventRef = useRef(onTelemetryEvent);
+  useEffect(() => {
+    onPlayerEventRef.current = onPlayerEvent;
+    onTelemetryEventRef.current = onTelemetryEvent;
+  }, [onPlayerEvent, onTelemetryEvent]);
 
-  const handleTelemetryEvent = useCallback(
-    (event: any) => {
-      console.log('[QumlPlayer] Telemetry event:', event);
-      onTelemetryEvent?.(event);
-    },
-    [onTelemetryEvent]
-  );
+  const handlePlayerEvent = useCallback((event: QumlPlayerEvent) => {
+    console.log('[QumlPlayer] Player event:', event);
+    onPlayerEventRef.current?.(event);
+  }, []);
+
+  const handleTelemetryEvent = useCallback((event: any) => {
+    console.log('[QumlPlayer] Telemetry event:', event);
+    onTelemetryEventRef.current?.(event);
+  }, []);
 
   // Initialize player
   useEffect(() => {

@@ -10,7 +10,7 @@ interface PathSkillProgressCardProps {
 }
 
 const DOT: Record<PathSkill['state'], string> = {
-  held: 'bg-sunbird-green',
+  held: 'bg-sunbird-success-message',
   pending: 'bg-sunbird-gray-e5',
 };
 
@@ -44,7 +44,7 @@ export function PathSkillProgressCard({ summary, name, role }: PathSkillProgress
       </div>
 
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-sunbird-gray-e5" aria-hidden="true">
-        <div className="h-full rounded-full bg-sunbird-green transition-[width] duration-500" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-sunbird-success-message transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
 
       {role && (

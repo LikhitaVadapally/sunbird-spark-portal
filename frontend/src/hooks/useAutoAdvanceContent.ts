@@ -8,7 +8,7 @@ interface UseAutoAdvanceContentArgs {
   contentId: string | undefined;
   /** The current content's status from the path summary; 2 means complete. */
   status: number | undefined;
-  /** Next leaf in the course, or undefined on the last one. */
+  /** Next leaf, or undefined on the last one or while the next course is locked. */
   nextContentId: string | undefined;
   onAdvance: (nextContentId: string) => void;
   enabled?: boolean;
@@ -25,7 +25,8 @@ interface UseAutoAdvanceContentArgs {
  * be the only one a learner could ever look at again.
  *
  * So the first status seen for a given contentId is recorded and never acted
- * on; only a later change into 2 advances. The ref is keyed by contentId so
+ * on; only a later change into 2 advances. If the next content is not available yet
+ * (its course is still locked), the advance waits until it is. The ref is keyed by contentId so
  * navigating to a new leaf re-arms cleanly.
  */
 export function useAutoAdvanceContent({
@@ -39,8 +40,8 @@ export function useAutoAdvanceContent({
   // contentId the ref's `seen` value belongs to, so a leaf change resets it
   const seenFor = useRef<string | undefined>(undefined);
   const seen = useRef<number | undefined>(undefined);
-  // Set once per leaf, so a re-render cannot schedule a second advance.
-  const armed = useRef(false);
+  // Completed but not advanced yet. Cleared when the advance fires, so it happens once per completion.
+  const pending = useRef(false);
 
   // onAdvance is typically an inline arrow at the call site, so it has a new identity on every
   // render. Holding it in a ref keeps it OUT of the effect's dependencies: with it in, the effect
@@ -58,20 +59,22 @@ export function useAutoAdvanceContent({
       // first observation for this leaf - baseline only, never advance
       seenFor.current = contentId;
       seen.current = status;
-      armed.current = false;
+      pending.current = false;
       return;
     }
 
     const previous = seen.current;
     seen.current = status;
 
-    if (armed.current) return;
-    const justCompleted = previous !== COMPLETE_STATUS && status === COMPLETE_STATUS;
-    if (!justCompleted || !nextContentId) return;
+    if (status !== COMPLETE_STATUS) pending.current = false;
+    else if (previous !== COMPLETE_STATUS) pending.current = true;
+    if (!pending.current || !nextContentId) return;
 
-    armed.current = true;
     const next = nextContentId;
-    const timer = setTimeout(() => advanceRef.current(next), delayMs);
+    const timer = setTimeout(() => {
+      pending.current = false;
+      advanceRef.current(next);
+    }, delayMs);
     return () => clearTimeout(timer);
   }, [contentId, status, nextContentId, enabled, delayMs]);
 }

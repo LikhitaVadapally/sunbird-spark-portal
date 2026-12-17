@@ -158,6 +158,7 @@ export function LedgerCourseRow({
             assessmentInfo={assessmentInfo}
             activeContentId={activeContentId}
             onOpenContent={(contentId) => onOpenContent?.(contentId)}
+            disabled={!canOpen}
             untitledLabel={t('collectionSidebar.untitled')}
           />
         </div>

@@ -45,6 +45,11 @@ function buildModel(): LearningPathModel {
   };
 }
 
+const enrolledIn = (...ids: string[]) =>
+  new Map<string, ViewerSummaryRecord>(
+    ids.map((id) => [id, { collectionId: id, contextId: `lpbatch:${id}`, active: true, status: 0, progress: 0 } as ViewerSummaryRecord])
+  );
+
 const levelProgress: LevelProgressInfo[] = [{ pct: 100, completed: 1, total: 1, doneCourses: 1 }];
 const levelStatuses: LevelStatusKey[] = ['completed'];
 
@@ -59,7 +64,7 @@ function renderTable(overrides: Partial<Parameters<typeof LedgerTable>[0]> = {})
       priorDone
       outcomeUnlocked
       outcomeProgress={{ pct: 0, completed: 0, total: 1, status: 'notStarted' }}
-      summaryByCollectionId={new Map<string, ViewerSummaryRecord>()}
+      summaryByCollectionId={enrolledIn('course_1')}
       isEnrolled
       onOpenLevel={vi.fn()}
       onOpenPrior={vi.fn()}
@@ -84,7 +89,7 @@ describe('LedgerTable outcome row', () => {
     const { onOpenOutcome } = renderTable({ outcomeUnlocked: false });
     fireEvent.click(screen.getByTestId('ledger-outcome-row'));
     expect(onOpenOutcome).not.toHaveBeenCalled();
-    expect(screen.getByText('learningPath.locked')).toBeInTheDocument();
+    expect(within(screen.getByTestId('ledger-outcome-row')).getByText('learningPath.locked')).toBeInTheDocument();
   });
 
   it('shows the outcome assessment as completed once it is done', () => {
@@ -188,7 +193,7 @@ describe('LedgerTable locked level', () => {
 
   it('lists its courses as Locked and not openable, even for an enrolled learner (negative)', () => {
     const onOpenCourse = vi.fn();
-    renderTable({ levelStatuses: ['locked'], isEnrolled: true, onOpenCourse });
+    renderTable({ levelStatuses: ['locked'], summaryByCollectionId: new Map(), onOpenCourse });
     const course = screen.getByTestId('ledger-course-row');
     expect(within(course).getByText('learningPath.locked')).toBeInTheDocument();
     fireEvent.click(course);
@@ -201,5 +206,20 @@ describe('LedgerTable locked level', () => {
     fireEvent.click(screen.getByTestId('ledger-course-row'));
     expect(onOpenCourse).toHaveBeenCalledWith('course_1', 'leaf_1');
     expect(screen.getByText(/learningPath.openLevelDetail/)).toBeInTheDocument();
+  });
+
+  it('locks only the courses the learner is not enrolled in, inside an open level', () => {
+    const onOpenCourse = vi.fn();
+    const model = buildModel();
+    const [first] = model.levels[0]!.courses;
+    model.levels[0]!.courses.push({ ...first!, identifier: 'course_2', name: 'LP-Course-2', leafIds: ['leaf_2'] });
+    renderTable({ model, levelStatuses: ['active'], onOpenCourse });
+
+    const [open, locked] = screen.getAllByTestId('ledger-course-row');
+    expect(within(locked!).getByText('learningPath.locked')).toBeInTheDocument();
+    fireEvent.click(locked!);
+    expect(onOpenCourse).not.toHaveBeenCalled();
+    fireEvent.click(open!);
+    expect(onOpenCourse).toHaveBeenCalledWith('course_1', 'leaf_1');
   });
 });

@@ -113,4 +113,18 @@ describe('useAutoAdvanceContent', () => {
     vi.advanceTimersByTime(AUTO_ADVANCE_DELAY_MS * 2);
     expect(onAdvance).toHaveBeenCalledTimes(1);
   });
+
+  it('waits for a locked next course and advances once it opens', () => {
+    const onAdvance = vi.fn();
+    const base: Args = { contentId: 'c1', status: 1, nextContentId: undefined, onAdvance };
+    const { rerender } = render(base);
+    rerender({ ...base, status: 2 });
+    vi.advanceTimersByTime(AUTO_ADVANCE_DELAY_MS * 3);
+    expect(onAdvance).not.toHaveBeenCalled();
+
+    rerender({ ...base, status: 2, nextContentId: 'c2' });
+    vi.advanceTimersByTime(AUTO_ADVANCE_DELAY_MS);
+    expect(onAdvance).toHaveBeenCalledTimes(1);
+    expect(onAdvance).toHaveBeenCalledWith('c2');
+  });
 });

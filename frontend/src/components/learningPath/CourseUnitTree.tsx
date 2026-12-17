@@ -16,6 +16,8 @@ interface CourseUnitTreeProps {
   activeContentId?: string | null;
   onOpenContent: (contentId: string) => void;
   untitledLabel: string;
+  /** Leaves are listed but can't be opened (the course is locked). */
+  disabled?: boolean;
   depth?: number;
 }
 
@@ -48,6 +50,7 @@ export function CourseUnitTree({
   activeContentId = null,
   onOpenContent,
   untitledLabel,
+  disabled = false,
   depth = 0,
 }: CourseUnitTreeProps) {
   const { t } = useAppI18n();
@@ -76,6 +79,7 @@ export function CourseUnitTree({
                 activeContentId={activeContentId}
                 onOpenContent={onOpenContent}
                 untitledLabel={untitledLabel}
+                disabled={disabled}
                 depth={depth + 1}
               />
             </div>
@@ -95,9 +99,10 @@ export function CourseUnitTree({
           <button
             key={node.identifier}
             type="button"
+            disabled={disabled}
             onClick={() => onOpenContent(node.identifier)}
             data-testid="course-unit-leaf"
-            className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sunbird-gray-f3 ${
+            className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors enabled:hover:bg-sunbird-gray-f3 disabled:cursor-default disabled:opacity-60 ${
               isActive ? 'bg-sunbird-gray-f3' : 'bg-transparent'
             }`}
           >

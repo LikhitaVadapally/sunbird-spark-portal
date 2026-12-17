@@ -138,7 +138,7 @@ export function AssignRoleForm({ frameworkId }: AssignRoleFormProps) {
       </div>
 
       {assign.isSuccess && assign.variables && (
-        <p className="text-sm text-sunbird-green" data-testid="competency-role-done">
+        <p className="text-sm text-sunbird-green-dark" data-testid="competency-role-done">
           {found
             ? t('userManagement.competencyRole.assignedTo', { role: roleName(assign.variables.role), user: found.label })
             : t('userManagement.competencyRole.assigned', { role: roleName(assign.variables.role) })}

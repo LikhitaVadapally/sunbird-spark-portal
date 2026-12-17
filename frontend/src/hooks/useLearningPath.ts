@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useCollection } from './useCollection';
+import { useRefreshWhileUnlocking } from './useRefreshWhileUnlocking';
 import { useViewerSummary } from './useViewerSummary';
 import { useLearningPathEnrollment } from './useLearningPathEnrollment';
 import { useLevelWaivers } from './useLevelWaivers';
@@ -16,8 +17,8 @@ import {
   computeLevelProgress,
   computePathProgress,
   deriveLevelStatuses,
+  isAwaitingNextCourse,
   isCertificateUnlocked,
-  isOutcomeUnlocked,
   getResumeTarget,
 } from '../services/learningPath/learningPathProgress';
 import { getPathSummary, buildCourseSummaryMapForContext } from '../services/viewer/summaryMapper';
@@ -100,8 +101,17 @@ export function useLearningPath(pathId: string | undefined, contextIdParam: stri
   // treat a Level waived wholesale by a prior assessment as satisfied even
   // when `computeLevelProgress` doesn't independently reach 100 for it.
   const levelStatuses = useMemo(
-    () => deriveLevelStatuses(model, model.policy, levelProgress, priorState.done, waivers, enrollment.isEnrolled),
-    [model, levelProgress, priorState.done, waivers, enrollment.isEnrolled]
+    () =>
+      deriveLevelStatuses(
+        model,
+        levelProgress,
+        model.levels.map((level) =>
+          level.courses.some((course) => computeCourseProgress(course, summaryByCollectionId, pathSummary).open)
+        ),
+        waivers,
+        enrollment.isEnrolled
+      ),
+    [model, levelProgress, summaryByCollectionId, pathSummary, waivers, enrollment.isEnrolled]
   );
 
   const outcomeProgress = useMemo(
@@ -113,15 +123,17 @@ export function useLearningPath(pathId: string | undefined, contextIdParam: stri
   );
   const outcomeState = {
     progress: outcomeProgress,
-    // A path made entirely of a prior + outcome assessment has zero content
-    // Levels left once `parseLearningPath` unwraps both out of `model.levels` -
-    // `isOutcomeUnlocked([])` is `false` (correctly locked for a path with no
-    // outcome assessment and nothing else), so that case is special-cased here,
-    // where `model.outcomeAssessment`'s presence is known, rather than in
-    // `isOutcomeUnlocked` itself.
-    unlocked: model.levels.length === 0 ? Boolean(model.outcomeAssessment) : isOutcomeUnlocked(levelProgress, levelStatuses),
+    // Opens like any other course: once the service enrols the learner in it.
+    unlocked: enrollment.isEnrolled && Boolean(outcomeProgress?.open),
     done: (outcomeProgress?.pct ?? 0) >= 100,
   };
+
+  const isAwaitingCourse = useMemo(
+    () =>
+      enrollment.isEnrolled && priorState.done && isAwaitingNextCourse(model, summaryByCollectionId, pathSummary),
+    [enrollment.isEnrolled, priorState.done, model, summaryByCollectionId, pathSummary]
+  );
+  useRefreshWhileUnlocking(isAwaitingCourse);
 
   const certificateUnlocked = isCertificateUnlocked(
     !!model.outcomeAssessment,

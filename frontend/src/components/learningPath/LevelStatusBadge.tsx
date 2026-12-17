@@ -8,7 +8,7 @@ const LABEL_KEY: Record<LevelStatusKey, string> = {
   active: 'learningPath.statusInProgress',
   notStarted: 'status.notStarted',
   locked: 'learningPath.statusLocked',
-  waived: 'learningPath.statusWaived',
+  waived: 'learningPath.optional',
   credited: 'learningPath.statusCredited',
   creditedPending: 'learningPath.statusCreditedPending',
 };

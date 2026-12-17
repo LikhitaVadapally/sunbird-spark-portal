@@ -5,7 +5,9 @@ import {
   computeLevelProgress,
   computePathProgress,
   deriveLevelStatuses,
+  isAwaitingNextCourse,
   isCertificateUnlocked,
+  isCourseLocked,
   isOutcomeUnlocked,
   getAssessmentScore,
   getResumeTarget,
@@ -118,7 +120,7 @@ describe('computeCourseProgress', () => {
 
   it('returns zero progress when the user is not enrolled (no records at all)', () => {
     const result = computeCourseProgress(course1, new Map());
-    expect(result).toEqual({ pct: 0, completed: 0, total: 2, status: 'notStarted', optional: false });
+    expect(result).toEqual({ pct: 0, completed: 0, total: 2, status: 'notStarted', optional: false, open: false });
   });
 
   // Regression: a stale aggregate completionPercentage must never mask a
@@ -232,90 +234,60 @@ describe('computeLevelProgress / computePathProgress', () => {
 
 describe('deriveLevelStatuses', () => {
   const model = parseLearningPath(LP_HIERARCHY_NO_ASSESSMENTS);
+  const at = (pct: number) => ({ pct, completed: 0, total: 1, doneCourses: 0 });
 
-  it('Fixed policy: sequential unlock — Level 2 is locked until Level 1 is complete', () => {
-    const partial = [
-      { pct: 100, completed: 2, total: 2, doneCourses: 1 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'Fixed', partial, true);
-    expect(statuses).toEqual(['completed', 'notStarted']);
+  it('follows the enrolments: a level with no open course is locked', () => {
+    expect(deriveLevelStatuses(model, [at(50), at(0)], [true, false])).toEqual(['active', 'locked']);
+    expect(deriveLevelStatuses(model, [at(100), at(0)], [true, true])).toEqual(['completed', 'notStarted']);
   });
 
-  it('Fixed policy: Level 2 stays locked while Level 1 is only partially done', () => {
-    const partial = [
-      { pct: 50, completed: 0, total: 2, doneCourses: 0 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'Fixed', partial, true);
-    expect(statuses).toEqual(['active', 'locked']);
-  });
-
-  it('Diagnostic policy: everything is locked until the prior assessment is complete', () => {
-    const partial = [
-      { pct: 0, completed: 0, total: 2, doneCourses: 0 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const lockedBoth = deriveLevelStatuses(model, 'Diagnostic', partial, false);
-    expect(lockedBoth).toEqual(['locked', 'locked']);
-
-    const openBoth = deriveLevelStatuses(model, 'Diagnostic', partial, true);
-    expect(openBoth).toEqual(['notStarted', 'notStarted']);
+  it('keeps the next level locked until its enrolment arrives, even when the previous one is done', () => {
+    expect(deriveLevelStatuses(model, [at(100), at(0)], [true, false])).toEqual(['completed', 'locked']);
   });
 
   it('a waiver entry overrides the derived status', () => {
-    const partial = [
-      { pct: 0, completed: 0, total: 2, doneCourses: 0 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'Diagnostic', partial, false, {
-      [model.levels[0]!.identifier]: { status: 'waived', note: 'Waived — scored 5/5' },
+    const statuses = deriveLevelStatuses(model, [at(0), at(0)], [false, false], {
+      [model.levels[0]!.identifier]: { status: 'waived', note: 'Waived - scored 5/5' },
     });
-    expect(statuses[0]).toBe('waived');
-    expect(statuses[1]).toBe('locked');
+    expect(statuses).toEqual(['waived', 'locked']);
   });
 
-  // Regression: an unenrolled visitor on a Fixed-policy path with real
-  // completion data (a foreign/stale summary record, or a preview render)
-  // must never see an openable-looking level - see bug: unenrolled learner
-  // shown "In progress"/"notStarted" instead of "Locked".
-  it('locks every level when not enrolled, under Fixed policy, regardless of progress data', () => {
-    const partial = [
-      { pct: 100, completed: 2, total: 2, doneCourses: 1 },
-      { pct: 50, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'Fixed', partial, true, {}, false);
-    expect(statuses).toEqual(['locked', 'locked']);
+  // Regression: an unenrolled visitor with stale or foreign completion data must never see an
+  // openable-looking level.
+  it('locks every level when not enrolled in the path, regardless of progress data', () => {
+    expect(deriveLevelStatuses(model, [at(100), at(50)], [true, true], {}, false)).toEqual(['locked', 'locked']);
+  });
+});
+
+describe('course locking', () => {
+  const model = parseLearningPath(LP_HIERARCHY_WITH_ASSESSMENTS);
+  const first = model.levels[0]!.courses[0]!;
+  const enrolled = (id: string) =>
+    new Map([[id, { collectionId: id, contextId: `lp:${id}`, active: true, status: 0, progress: 0 } as ViewerSummaryRecord]]);
+  const path = (extra: Partial<ViewerSummaryRecord>) =>
+    ({ collectionId: model.identifier, contextId: 'lp', active: true, status: 0, progress: 0, ...extra }) as ViewerSummaryRecord;
+
+  it('locks a course until the learner is enrolled in it', () => {
+    expect(isCourseLocked(model, first.identifier, new Map())).toBe(true);
+    expect(isCourseLocked(model, first.identifier, enrolled(first.identifier))).toBe(false);
   });
 
-  // Regression: under Diagnostic/PriorLearning with NO prior assessment,
-  // `priorDone` defaults to true, so every level used to resolve to
-  // `notStarted` (openable) for an unenrolled visitor.
-  it('locks every level when not enrolled, under Diagnostic policy, even with no prior assessment (priorDone=true)', () => {
-    const partial = [
-      { pct: 0, completed: 0, total: 2, doneCourses: 0 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'Diagnostic', partial, true, {}, false);
-    expect(statuses).toEqual(['locked', 'locked']);
+  it('keeps optional and finished courses open without an enrolment', () => {
+    expect(isCourseLocked(model, first.identifier, new Map(), path({ optionalNodes: [first.identifier] }))).toBe(false);
+    const done = Object.fromEntries(first.leafIds.map((id) => [id, 2]));
+    expect(isCourseLocked(model, first.identifier, new Map(), path({ contentStatus: done }))).toBe(false);
   });
 
-  it('locks every level when not enrolled, under PriorLearning policy', () => {
-    const partial = [
-      { pct: 0, completed: 0, total: 2, doneCourses: 0 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'PriorLearning', partial, false, {}, false);
-    expect(statuses).toEqual(['locked', 'locked']);
+  it('locks the outcome assessment like any other course, but never the prior', () => {
+    expect(isCourseLocked(model, model.outcomeAssessment!.identifier, new Map())).toBe(true);
+    expect(isCourseLocked(model, model.priorAssessment!.identifier, new Map())).toBe(false);
   });
 
-  it('defaults isEnrolled to true, so every existing call site is unaffected', () => {
-    const partial = [
-      { pct: 100, completed: 2, total: 2, doneCourses: 1 },
-      { pct: 0, completed: 0, total: 1, doneCourses: 0 },
-    ];
-    const statuses = deriveLevelStatuses(model, 'Fixed', partial, true);
-    expect(statuses).toEqual(['completed', 'notStarted']);
+  it('is awaiting the next course only while required courses remain and none is open', () => {
+    expect(isAwaitingNextCourse(model, new Map())).toBe(true);
+    expect(isAwaitingNextCourse(model, enrolled(first.identifier))).toBe(false);
+    const all = [...model.levels.flatMap((l) => l.courses), model.outcomeAssessment!].map((c) => c.identifier);
+    expect(isAwaitingNextCourse(model, new Map(), path({ optionalNodes: all }))).toBe(false);
   });
 });
 

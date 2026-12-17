@@ -42,7 +42,7 @@ describe('optional_nodes — no-op regression guard', () => {
   it('computeCourseProgress: optional is false and percentages are unaffected with an empty optional set', () => {
     const summaryByCollectionId = new Map<string, ViewerSummaryRecord>();
     const result = computeCourseProgress(course1, summaryByCollectionId, pathSummaryWith([]));
-    expect(result).toEqual({ pct: 0, completed: 0, total: 2, status: 'notStarted', optional: false });
+    expect(result).toEqual({ pct: 0, completed: 0, total: 2, status: 'notStarted', optional: false, open: false });
   });
 
   it('computeLevelProgress: identical to the plain average with an empty optional set', () => {

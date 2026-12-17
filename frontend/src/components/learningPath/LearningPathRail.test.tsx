@@ -8,6 +8,11 @@ vi.mock('@/hooks/useAppI18n', () => ({
   useAppI18n: () => ({ t: (key: string, opts?: Record<string, unknown>) => (opts ? `${key}:${JSON.stringify(opts)}` : key) }),
 }));
 
+const enrolledIn = (...ids: string[]) =>
+  new Map<string, ViewerSummaryRecord>(
+    ids.map((id) => [id, { collectionId: id, contextId: `lpbatch:${id}`, active: true, status: 0, progress: 0 } as ViewerSummaryRecord])
+  );
+
 function buildModel(): LearningPathModel {
   return {
     identifier: 'lp_1',
@@ -89,7 +94,7 @@ function renderRail(overrides: Partial<Parameters<typeof LearningPathRail>[0]> =
     levelStatuses,
     priorDone: true,
     outcomeUnlocked: false,
-    summaryByCollectionId: new Map<string, ViewerSummaryRecord>(),
+    summaryByCollectionId: enrolledIn('course_1'),
     pathSummary: undefined,
     onBackToPath: vi.fn(),
     onOpenLevel: vi.fn(),
@@ -191,6 +196,14 @@ describe('LearningPathRail', () => {
       fireEvent.click(screen.getByTestId('ledger-course-row-toggle'));
       fireEvent.click(screen.getByText('LP-Content-2'));
       expect(onOpenCourse).toHaveBeenCalledWith('course_1', 'leaf_2');
+    });
+
+    it('lists the contents of a locked course but does not open them', () => {
+      const { onOpenCourse } = renderRail({ summaryByCollectionId: new Map() });
+      fireEvent.click(screen.getByTestId('ledger-course-row-toggle'));
+      fireEvent.click(screen.getByText('LP-Content-2'));
+      fireEvent.click(screen.getByText('LP-Course-1-JP-PP'));
+      expect(onOpenCourse).not.toHaveBeenCalled();
     });
 
     it('shows the course being consumed already expanded', () => {
