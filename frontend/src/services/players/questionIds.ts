@@ -1,4 +1,4 @@
-interface QuestionNode {
+export interface QuestionNode {
   identifier?: string;
   mimeType?: string;
   children?: QuestionNode[];

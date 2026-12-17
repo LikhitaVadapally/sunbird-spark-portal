@@ -7,7 +7,14 @@ import { useUserId } from './useAuthInfo';
 import { useInvalidateViewerSummary, useOptimisticViewerSummaryPatch, useMergeViewerSummaryRecord } from './useViewerSummary';
 import { useRecordAssessmentScore } from './useAssessmentScores';
 import { useRefreshSkillsAfterAssessment } from './useSkillProfile';
-import { eventHasScore, extractSummary, sumAssessEventTotals } from './contentStateTelemetryEvent';
+import {
+  endDurationOf,
+  eventHasScore,
+  eventIdOf,
+  extractSummary,
+  startTimestampOf,
+  sumAssessEventTotals,
+} from './contentStateTelemetryEvent';
 import type { TelemetryEvent } from './contentStateTelemetryEvent';
 
 const ContentStatus = {
@@ -171,6 +178,63 @@ export function useContentView({
     }
   }, [collectionId, contentId, contextId, userId, patchSummary, recordAssessmentScore, refreshSkills, confirmEnrolment, invalidateSummary]);
 
+  // END: report progress and close the view. Kept out of the dispatcher below to keep each small.
+  const handleEnd = useCallback(
+    (event: TelemetryEvent, isSelfAssess: boolean) => {
+      if (!collectionId || !contentId || !contextId || !userId) return;
+      const summary = extractSummary(event);
+      if (isSelfAssess) {
+        const hasScore =
+          eventHasScore(event, false) ||
+          assessEventsRef.current.some((e) => eventHasScore(e as TelemetryEvent, false));
+        if (hasScore) {
+          void sendAssess();
+        }
+      }
+      const effectiveProgress = calculateContentProgress(summary as ConsumptionSummary[], mimeType ?? '');
+      // Optimistic: reflect this content's new status immediately (drives
+      // level lock/unlock via useLearningPath) rather than waiting on the
+      // server round-trip below. Skipped once submitted or already completed: an
+      // assessment's END summary rarely carries a standard progress signal, so it
+      // would downgrade the Completed status and make the next level look locked.
+      if (!submittedRef.current && currentContentStatus !== ContentStatus.Completed) {
+        patchSummary(collectionId, contentId, progressToStatus(effectiveProgress));
+      }
+      const timespent = endDurationOf(event);
+      void viewerService
+        .viewUpdate({
+          userId,
+          contentId,
+          collectionId,
+          contextId,
+          progressDetails: { progress: effectiveProgress },
+          timespent,
+        })
+        .then(() => viewerService.viewEnd({ userId, contentId, collectionId, contextId }))
+        .then(() => confirmEnrolment())
+        .then(() => invalidateSummary());
+    },
+    [collectionId, contentId, contextId, userId, mimeType, currentContentStatus, sendAssess, patchSummary, confirmEnrolment, invalidateSummary]
+  );
+
+  // START: a replay within the same mount is a new attempt, so drop the previous
+  // attempt's id and accumulated events; open the view once per mount.
+  const handleStart = useCallback(
+    (event: TelemetryEvent) => {
+      if (!collectionId || !contentId || !contextId || !userId) return;
+      const ets = startTimestampOf(event);
+      if (ets != null) assessmentTsRef.current = ets;
+      attemptIdRef.current = null;
+      assessEventsRef.current = [];
+      summaryScoreRef.current = null;
+      if (!startedRef.current) {
+        startedRef.current = true;
+        void viewerService.viewStart({ userId, contentId, collectionId, contextId });
+      }
+    },
+    [collectionId, contentId, contextId, userId]
+  );
+
   return useCallback(
     (event: TelemetryEvent) => {
       if (skipContentStateUpdate) return;
@@ -181,25 +245,10 @@ export function useContentView({
       const isQuestionSet = (mimeType ?? '').toLowerCase() === 'application/vnd.sunbird.questionset';
       if (!isSelfAssess && !isQuestionSet && currentContentStatus === ContentStatus.Completed) return;
 
-      const rawEvent = event?.data ?? event;
-      const eid =
-        typeof rawEvent === 'string'
-          ? ''
-          : ((event?.eid ?? (event?.data as { eid?: string } | undefined)?.eid ?? event?.type ?? '') as string);
-      const eidUpper = eid.toUpperCase();
+      const eidUpper = eventIdOf(event);
 
       if (eidUpper === 'START') {
-        const ets = (rawEvent as { ets?: number } | undefined)?.ets ?? event?.ets;
-        if (ets != null) assessmentTsRef.current = ets;
-        // A replay within the same mount is a new attempt, so drop the previous
-        // attempt's id and accumulated events.
-        attemptIdRef.current = null;
-        assessEventsRef.current = [];
-        summaryScoreRef.current = null;
-        if (!startedRef.current) {
-          startedRef.current = true;
-          void viewerService.viewStart({ userId, contentId, collectionId, contextId });
-        }
+        handleStart(event);
         return;
       }
 
@@ -210,50 +259,15 @@ export function useContentView({
       }
 
       if (eidUpper === 'QUML_SUMMARY' && isQuestionSet) {
-        const edataQ = (rawEvent as { edata?: { score?: unknown; endpageseen?: unknown } })?.edata;
-        if (typeof edataQ?.score === 'number' && Boolean(edataQ?.endpageseen)) {
-          summaryScoreRef.current = edataQ.score;
+        const edata = ((event?.data ?? event) as { edata?: { score?: unknown; endpageseen?: unknown } })?.edata;
+        if (typeof edata?.score === 'number' && Boolean(edata.endpageseen)) {
+          summaryScoreRef.current = edata.score;
           void sendAssess();
         }
         return;
       }
 
-      if (eidUpper === 'END') {
-        const summary = extractSummary(event);
-        if (isSelfAssess) {
-          const hasScore =
-            eventHasScore(event, false) ||
-            assessEventsRef.current.some((e) => eventHasScore(e as TelemetryEvent, false));
-          if (hasScore) {
-            void sendAssess();
-          }
-        }
-        const effectiveProgress = calculateContentProgress(summary as ConsumptionSummary[], mimeType ?? '');
-        // Optimistic: reflect this content's new status immediately (drives
-        // level lock/unlock via useLearningPath) rather than waiting on the
-        // server round-trip below. Skipped once submitted or already completed: an
-        // assessment's END summary rarely carries a standard progress signal, so it
-        // would downgrade the Completed status and make the next level look locked.
-        if (!submittedRef.current && currentContentStatus !== ContentStatus.Completed) {
-          patchSummary(collectionId, contentId, progressToStatus(effectiveProgress));
-        }
-        // Per the Viewer Service spec, view/update's "timespent" (seconds) comes
-        // from the END telemetry event's edata.duration.
-        const rawDuration = (rawEvent as { edata?: { duration?: unknown } } | undefined)?.edata?.duration;
-        const timespent = typeof rawDuration === 'number' ? rawDuration : 0;
-        void viewerService
-          .viewUpdate({
-            userId,
-            contentId,
-            collectionId,
-            contextId,
-            progressDetails: { progress: effectiveProgress },
-            timespent,
-          })
-          .then(() => viewerService.viewEnd({ userId, contentId, collectionId, contextId }))
-          .then(() => confirmEnrolment())
-          .then(() => invalidateSummary());
-      }
+      if (eidUpper === 'END') handleEnd(event, isSelfAssess);
     },
     [
       skipContentStateUpdate,
@@ -267,9 +281,8 @@ export function useContentView({
       contentType,
       currentContentStatus,
       sendAssess,
-      patchSummary,
-      confirmEnrolment,
-      invalidateSummary,
+      handleStart,
+      handleEnd,
     ]
   );
 }

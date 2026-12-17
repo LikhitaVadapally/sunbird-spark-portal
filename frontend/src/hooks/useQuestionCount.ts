@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { questionSetService } from '@/services/QuestionSetService';
-import { collectQuestionIds } from '@/services/players/questionIds';
+import { collectQuestionIds, type QuestionNode } from '@/services/players/questionIds';
 import { dynamicAssessForLearner } from '@/services/players/dynamicAssessSubset';
 import { useUserId } from './useAuthInfo';
 
@@ -16,7 +16,7 @@ export function useQuestionCount(questionSetIds: string[]): number | undefined {
       queryKey: ['questionCount', id, userId],
       queryFn: async () => {
         const { questionset: questionSet } = await questionSetService.getHierarchy<{
-          questionset?: Parameters<typeof collectQuestionIds>[0];
+          questionset?: QuestionNode;
         }>(id);
         if (!questionSet) throw new Error(`No question set in the response for ${id}`);
         // A dynamic question set asks each learner only part of its pool.

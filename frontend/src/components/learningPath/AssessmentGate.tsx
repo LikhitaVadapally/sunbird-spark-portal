@@ -40,7 +40,7 @@ export function AssessmentGate({
   bestScore,
   onStart,
   onBack,
-}: AssessmentGateProps) {
+}: Readonly<AssessmentGateProps>) {
   const { t } = useAppI18n();
   const isPrior = variant === 'prior';
 

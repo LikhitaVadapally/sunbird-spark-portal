@@ -52,7 +52,7 @@ export function CourseUnitTree({
   untitledLabel,
   disabled = false,
   depth = 0,
-}: CourseUnitTreeProps) {
+}: Readonly<CourseUnitTreeProps>) {
   const { t } = useAppI18n();
 
   if (nodes.length === 0) return null;
