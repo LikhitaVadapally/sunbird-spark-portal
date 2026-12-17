@@ -214,3 +214,19 @@ export function useAssignRole(): UseMutationResult<
     onSuccess: (_data, v) => void queryClient.invalidateQueries({ queryKey: [USER_ROLE_HISTORY_KEY, v.userId] }),
   });
 }
+
+/** When to re-read the skill profile after an assessment: skills are awarded a little after it. */
+export const SKILL_REFRESH_DELAYS_MS = [3_000, 10_000, 30_000];
+
+/**
+ * Re-reads the skill profile a few times after a submitted assessment. The path page and
+ * its player are one mounted page, so without this it keeps the old skills when the learner goes back.
+ */
+export function useRefreshSkillsAfterAssessment(): () => void {
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    SKILL_REFRESH_DELAYS_MS.forEach((delay) =>
+      setTimeout(() => void queryClient.invalidateQueries({ queryKey: ['skillProfile'] }), delay)
+    );
+  }, [queryClient]);
+}

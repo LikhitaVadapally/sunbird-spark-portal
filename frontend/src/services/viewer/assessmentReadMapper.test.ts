@@ -63,4 +63,11 @@ describe('buildAssessmentReadMap', () => {
     expect(buildAssessmentReadMap(undefined)).toEqual({});
     expect(buildAssessmentReadMap({})).toEqual({});
   });
+
+  it('keeps the best score and counts every attempt', () => {
+    const attempt = (attemptId: string, score: number) => ({ contentId: 'qs', attemptId, score, max_score: 20 });
+    expect(buildAssessmentReadMap({ assessments: [attempt('a', 10), attempt('b', 20), attempt('c', 0)] })).toEqual({
+      qs: { contentId: 'qs', score: 20, maxScore: 20, attempts: 3 },
+    });
+  });
 });

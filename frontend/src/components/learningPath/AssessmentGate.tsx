@@ -13,6 +13,8 @@ interface AssessmentGateProps {
   /** Which assessment this gate is for - drives copy. */
   variant: 'prior' | 'outcome';
   assessment: LPCourseNode;
+  /** Questions asked across its question sets; undefined while unknown. */
+  questionCount?: number;
   /** Only meaningful for `variant="prior"` - picks the policy note. */
   policy?: LearningPathPolicy;
   allSkills: string[];
@@ -32,6 +34,7 @@ interface AssessmentGateProps {
 export function AssessmentGate({
   variant,
   assessment,
+  questionCount,
   policy,
   allSkills,
   bestScore,
@@ -58,7 +61,7 @@ export function AssessmentGate({
             <span className="block text-[0.6875rem] font-medium uppercase tracking-wider text-sunbird-gray-75">
               {t('learningPath.questions')}
             </span>
-            <span className="text-lg font-medium text-foreground">{assessment.questionCount ?? '—'}</span>
+            <span className="text-lg font-medium text-foreground">{questionCount ?? '—'}</span>
           </div>
           <div>
             <span className="block text-[0.6875rem] font-medium uppercase tracking-wider text-sunbird-gray-75">

@@ -191,7 +191,16 @@ export interface AssessmentReadResponse {
   userId?: string;
   collectionId?: string;
   contextId?: string;
-  /** Live field name (matches /v1/view/read's `response`, by analogy - unconfirmed). */
+  /** Live field: one entry per attempt. */
+  assessments?: Array<{
+    contentId?: string;
+    identifier?: string;
+    attemptId?: string;
+    score?: number;
+    max_score?: number;
+    attempts?: number;
+  }>;
+  /** Older shape, kept for servers that still send it. */
   response?: ViewReadResponseContent[];
   /**
    * Spec field name. `contentId`/`identifier` are declared here because entries

@@ -14,7 +14,6 @@ const assessment: LPCourseNode = {
   leafIds: ['qs_1'],
   skills: ['Python Programming'], skillCodes: [],
   isAssessmentCourse: true,
-  questionCount: 5,
 };
 
 describe('AssessmentGate', () => {
@@ -138,6 +137,7 @@ describe('AssessmentGate', () => {
       <AssessmentGate
         variant="prior"
         assessment={assessment}
+        questionCount={5}
         policy="Fixed"
         allSkills={['Python Programming', 'JavaScript']}
         onStart={vi.fn()}

@@ -3,6 +3,7 @@ import { questionSetService } from '../services/QuestionSetService';
 import _ from 'lodash';
 import userAuthInfoService from '@/services/userAuthInfoService/userAuthInfoService';
 import { dynamicAssessForLearner, dynamicAssessFullPool, scoreOf } from '@/services/players/dynamicAssessSubset';
+import { collectQuestionIds } from '@/services/players/questionIds';
 
 /** knowlg-service rejects question/list requests with more identifiers than this (question.list.limit). */
 const QUESTION_LIST_LIMIT = 20;
@@ -117,20 +118,6 @@ export const useQumlContent = (
 
       // Dynamic Assess: learners are drawn before fetching, so only their questions' content is downloaded (the pool ids are still in the hierarchy response); fullPool keeps every question.
       metadata = fullPool ? dynamicAssessFullPool(metadata) : dynamicAssessForLearner(metadata, learnerId);
-
-      // Collect all question IDs from hierarchy
-      const collectQuestionIds = (node: any): string[] => {
-        if (!node) return [];
-        
-        const currentId = 
-          node.mimeType === 'application/vnd.sunbird.question' && node.identifier
-            ? [node.identifier]
-            : [];
-        
-        const childIds = _.flatMap(_.get(node, 'children', []), collectQuestionIds);
-        
-        return [...currentId, ...childIds];
-      };
 
       const questionIds = collectQuestionIds(metadata);
 

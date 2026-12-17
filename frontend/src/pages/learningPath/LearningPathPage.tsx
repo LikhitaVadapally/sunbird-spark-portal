@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useParams, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useAppI18n } from '@/hooks/useAppI18n';
 import { useLearningPath } from '@/hooks/useLearningPath';
@@ -11,10 +12,13 @@ import { PathCompletionView } from '@/components/learningPath/PathCompletionView
 import { LearningPathOverview } from './LearningPathOverview';
 import { LearningPathPlayerView } from './LearningPathPlayerView';
 import { LearningPathStatusView } from './LearningPathStatusView';
-import { useStoredAssessmentScores } from '@/hooks/useAssessmentScores';
+import { useQuestionCount } from '@/hooks/useQuestionCount';
+import { useAssessmentReadMap, useStoredAssessmentScores } from '@/hooks/useAssessmentScores';
 import { isCourseLocked } from '@/services/learningPath/learningPathProgress';
 import { mergeAssessmentSources, resolveAssessmentInfo } from '@/services/learningPath/learningPathAssessment';
 import type { ScoreRow } from '@/components/learningPath/ScoreRows';
+
+const NO_IDS: string[] = [];
 
 const LearningPathPage = () => {
   const navigate = useNavigate();
@@ -43,24 +47,24 @@ const LearningPathPage = () => {
   // profile is fetched once rather than per level.
   const pathSkills = usePathSkills(model, lp.summaryByCollectionId, pathSummary);
 
-  // Durable local scores (survive the `['viewerSummary']` refetch that wipes
-  // `pathSummary.assessmentStatus`) - merged with the path record below via
-  // `mergeAssessmentSources` so a submitted score never disappears after a
-  // cache invalidation/reload (see bug: prior/outcome score reverts to "—").
-  const priorLocalScores = useStoredAssessmentScores(model.priorAssessment?.identifier);
-  const outcomeLocalScores = useStoredAssessmentScores(model.outcomeAssessment?.identifier);
-  const getPriorScore = () =>
-    resolveAssessmentInfo(
-      model.priorAssessment?.identifier,
-      model.priorAssessment?.leafIds,
-      mergeAssessmentSources(pathSummary, priorLocalScores)
-    );
-  const getOutcomeScore = () =>
-    resolveAssessmentInfo(
-      model.outcomeAssessment?.identifier,
-      model.outcomeAssessment?.leafIds,
-      mergeAssessmentSources(pathSummary, outcomeLocalScores)
-    );
+  // Attempts are saved against the path, not the assessment course. The server's copy wins; the local
+  // one covers a submit the server has not returned yet.
+  const { priorAssessment, outcomeAssessment } = model;
+  const assessmentLeafIds = useMemo(
+    () => [...(priorAssessment?.leafIds ?? []), ...(outcomeAssessment?.leafIds ?? [])],
+    [priorAssessment, outcomeAssessment]
+  );
+  const localScores = useStoredAssessmentScores(pathId);
+  const serverScores = useAssessmentReadMap(pathId, enrollment.effectiveContextId, assessmentLeafIds);
+  const scores = mergeAssessmentSources(pathSummary, localScores, serverScores);
+  const getPriorScore = () => resolveAssessmentInfo(priorAssessment?.identifier, priorAssessment?.leafIds, scores);
+  const getOutcomeScore = () => resolveAssessmentInfo(outcomeAssessment?.identifier, outcomeAssessment?.leafIds, scores);
+
+  // Read only on the assessment's own screen, the one place that shows it.
+  const gateAssessment = { prior: priorAssessment, outcome: outcomeAssessment }[
+    location.pathname.split('/').pop() as 'prior' | 'outcome'
+  ];
+  const questionCount = useQuestionCount(gateAssessment?.leafIds ?? NO_IDS);
 
   const basePath = contextId ? `/learning-path/${pathId}/batch/${contextId}` : `/learning-path/${pathId}`;
   const goOverview = () => navigate(basePath);
@@ -112,6 +116,7 @@ const LearningPathPage = () => {
         <AssessmentGate
           variant="prior"
           assessment={model.priorAssessment}
+          questionCount={questionCount}
           policy={policy}
           allSkills={model.allSkills}
           bestScore={getPriorScore()}
@@ -134,6 +139,7 @@ const LearningPathPage = () => {
         <AssessmentGate
           variant="outcome"
           assessment={model.outcomeAssessment}
+          questionCount={questionCount}
           allSkills={model.allSkills}
           bestScore={getOutcomeScore()}
           onStart={() => openCourse(model.outcomeAssessment!.identifier, model.outcomeAssessment!.leafIds[0] ?? '')}

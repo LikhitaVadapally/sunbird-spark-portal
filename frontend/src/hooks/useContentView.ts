@@ -6,6 +6,7 @@ import type { ConsumptionSummary } from '../services/collection/contentProgressC
 import { useUserId } from './useAuthInfo';
 import { useInvalidateViewerSummary, useOptimisticViewerSummaryPatch, useMergeViewerSummaryRecord } from './useViewerSummary';
 import { useRecordAssessmentScore } from './useAssessmentScores';
+import { useRefreshSkillsAfterAssessment } from './useSkillProfile';
 import { eventHasScore, extractSummary, sumAssessEventTotals } from './contentStateTelemetryEvent';
 import type { TelemetryEvent } from './contentStateTelemetryEvent';
 
@@ -69,6 +70,7 @@ export function useContentView({
   const patchSummary = useOptimisticViewerSummaryPatch();
   const recordAssessmentScore = useRecordAssessmentScore();
   const mergeSummaryRecord = useMergeViewerSummaryRecord();
+  const refreshSkills = useRefreshSkillsAfterAssessment();
   const startedRef = useRef(false);
   const assessEventsRef = useRef<unknown[]>([]);
   /** Attempt start time (START's `ets`), sent as `assessmentTs`. */
@@ -159,6 +161,7 @@ export function useContentView({
         score,
         maxScore,
       });
+      refreshSkills();
       await confirmEnrolment();
     } finally {
       assessEventsRef.current = [];
@@ -166,7 +169,7 @@ export function useContentView({
       sendingAssessmentRef.current = false;
       await invalidateSummary();
     }
-  }, [collectionId, contentId, contextId, userId, patchSummary, recordAssessmentScore, confirmEnrolment, invalidateSummary]);
+  }, [collectionId, contentId, contextId, userId, patchSummary, recordAssessmentScore, refreshSkills, confirmEnrolment, invalidateSummary]);
 
   return useCallback(
     (event: TelemetryEvent) => {
