@@ -1773,6 +1773,7 @@
     "priorAssessmentSub": "Prior assessment · question set only · not a level",
     "outcomeAssessment": "Outcome assessment",
     "outcomeAssessmentSub": "Outcome assessment · question set only · not a level",
+    "lessonCount": "{{completed}}/{{total}} lessons",
     "questionSetOnly": "Question set only",
     "optional": "Optional",
     "waivedByPriorAssessment": "Waived by your prior assessment.",

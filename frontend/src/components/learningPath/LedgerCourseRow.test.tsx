@@ -4,7 +4,9 @@ import { LedgerCourseRow } from './LedgerCourseRow';
 import type { LPCourseNode } from '../../types/learningPathTypes';
 
 vi.mock('@/hooks/useAppI18n', () => ({
-  useAppI18n: () => ({ t: (key: string) => key }),
+  useAppI18n: () => ({ t: (key: string, opts?: Record<string, unknown>) =>
+      key === 'learningPath.lessonCount' ? `${opts?.completed}/${opts?.total} lessons` : key,
+  }),
 }));
 
 function buildCourse(): LPCourseNode {
@@ -32,6 +34,18 @@ describe('LedgerCourseRow isEnrolled', () => {
     );
     expect(screen.getByText('learningPath.start')).toBeInTheDocument();
     expect(screen.queryByText('learningPath.enrolToStart')).not.toBeInTheDocument();
+  });
+
+  it('shows progress as a lesson count, without repeating it as a percentage', () => {
+    render(
+      <LedgerCourseRow
+        course={buildCourse()}
+        progress={{ pct: 50, completed: 1, total: 2, status: 'active' }}
+        onOpen={vi.fn()}
+      />
+    );
+    expect(screen.getByText('1/2 lessons')).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('shows "Enrol to start" instead of the Start/Resume/Revisit CTA when not enrolled', () => {

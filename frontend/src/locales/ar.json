@@ -1772,6 +1772,7 @@
     "priorAssessmentSub": "تقييم مسبق · مجموعة أسئلة فقط · ليس مستوى",
     "outcomeAssessment": "تقييم النتائج",
     "outcomeAssessmentSub": "تقييم النتائج · مجموعة أسئلة فقط · ليس مستوى",
+    "lessonCount": "{{completed}}/{{total}} دروس",
     "questionSetOnly": "مجموعة أسئلة فقط",
     "optional": "اختياري",
     "waivedByPriorAssessment": "تم إعفاؤك بناءً على تقييمك المسبق.",

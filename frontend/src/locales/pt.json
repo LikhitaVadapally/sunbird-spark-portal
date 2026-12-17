@@ -1771,6 +1771,7 @@
     "priorAssessmentSub": "Avaliação prévia · apenas questionário · não é um nível",
     "outcomeAssessment": "Avaliação final",
     "outcomeAssessmentSub": "Avaliação final · apenas questionário · não é um nível",
+    "lessonCount": "{{completed}}/{{total}} lições",
     "questionSetOnly": "Apenas questionário",
     "optional": "Opcional",
     "waivedByPriorAssessment": "Dispensado pela sua avaliação prévia.",

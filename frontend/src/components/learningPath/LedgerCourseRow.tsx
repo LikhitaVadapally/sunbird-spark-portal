@@ -116,7 +116,7 @@ export function LedgerCourseRow({
             )}
           </div>
           <span className="text-xs text-sunbird-gray-75">
-            {progress.completed}/{progress.total} · {progress.pct}%
+            {t('learningPath.lessonCount', { completed: progress.completed, total: progress.total })}
           </span>
           {/* An "Optional" badge on its own gives no reason. Naming the skills the learner already
               holds turns a bare label into an explanation. */}
